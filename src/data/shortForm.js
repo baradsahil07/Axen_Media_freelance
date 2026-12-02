@@ -1,11 +1,11 @@
 export const shortFormCategories = [
   { id: 'talking-head', label: 'Talking Head' },
   { id: 'faceless', label: 'Faceless' },
-  { id: 'vlog-style', label: 'Vlog Style' },
-  { id: 'reaction-video', label: 'Reaction Video' },
+  // { id: 'vlog-style', label: 'Vlog Style' },
+  // { id: 'reaction-video', label: 'Reaction Video' },
   // { id: 'podcast', label: 'Podcast' },
   { id: 'real-estate & commercial', label: 'Real-estate & Commercial' },
-  { id: 'ugc', label: 'UGC' },
+  // { id: 'ugc', label: 'UGC' },
   { id: 'cinematic', label: 'Cinematic' },
 ];
 
@@ -72,12 +72,6 @@ export const shortFormData = {
     { id: 're-7', title: 'Real Estate Short 7', video: 'https://vimeo.com/1243739611' },
     { id: 're-8', title: 'Real Estate Short 8', video: 'https://vimeo.com/1243739946' },
     { id: 're-9', title: 'Real Estate Short 9', video: 'https://vimeo.com/1243739614' },
-  ],
-  ugc: [
-    { id: 'ugc-1', title: 'UGC Short 1', video: 'https://vimeo.com/1243700781' },
-    { id: 'ugc-2', title: 'UGC Short 2', video: 'https://vimeo.com/1243698656' },
-    { id: 'ugc-3', title: 'UGC Short 3', video: 'https://vimeo.com/1243698655' },
-    { id: 'ugc-4', title: 'UGC Short 4 ', video: 'https://vimeo.com/1243698654' },
   ],
   cinematic: [
     { id: 'cn-1', title: 'Cinematic Short 1', video: 'https://vimeo.com/REPLACE_ID' },

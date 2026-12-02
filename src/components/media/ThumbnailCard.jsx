@@ -27,9 +27,9 @@ export function ThumbnailCard({ item, onClick, className }) {
         placeholderLabel={item.title}
       />
 
-      <span className="pointer-events-none absolute bottom-[3.5%] right-[2.8%] text-[length:max(0.7rem,1.3cqw)] font-medium leading-none text-white [text-shadow:0_1px_3px_rgba(0,0,0,0.6)]">
+      {/* <span className="pointer-events-none absolute bottom-[3.5%] right-[2.8%] text-[length:max(0.7rem,1.3cqw)] font-medium leading-none text-white [text-shadow:0_1px_3px_rgba(0,0,0,0.6)]">
         {item.duration || '24:45'}
-      </span>
+      </span> */}
     </div>
   );
 }

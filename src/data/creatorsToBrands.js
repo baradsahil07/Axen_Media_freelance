@@ -22,9 +22,9 @@ export const podcastCard = {
     {
       id: 'short-clips',
       label: 'Short clips',
-      type: 'file',
+      type: 'vimeo',
       // from shortForm.js -> s-1
-      src: '/videos/portfolio/short-form/talking-head/video-01.mp4',
+      src: 'https://vimeo.com/1243740250',
     },
     // Audio tab hidden for now
     // { id: 'audio', label: 'Audio', seconds: 6.5 },

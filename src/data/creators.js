@@ -1,11 +1,25 @@
 // Sorted by subscribers, highest first
 export const creators = [
   {
+    id: 'the-skoyrs',
+    name: 'The Skoyrs',
+    niche: 'Entertainment',
+    subscribers: '2.53M subscribers',
+    avatar: 'images/home/creators/creator-12.jpg',
+  },
+  {
     id: 'fitlifetv',
     name: 'FitLifeTV',
     niche: 'Health & Wellness',
     subscribers: '1.01M subscribers',
     avatar: 'images/home/creators/creator-01.jpg',
+  },
+  {
+    id: 'stacy-la',
+    name: 'Make Money with Stacy La',
+    niche: 'Business & Finance',
+    subscribers: '267K subscribers',
+    avatar: 'images/home/creators/creator-11.jpg',
   },
   {
     id: 'kelley-stevens',

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { shortFormCategories, shortFormData } from '@/data/shortForm';
 import { ShortVideoCard } from '@/components/media/ShortVideoCard';
@@ -6,7 +6,6 @@ import { VideoModal } from '@/components/media/VideoModal';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
 
 const EASE = [0.22, 1, 0.36, 1];
-const PAGE_SIZE = 5; // one row of 5 on desktop; each "Click Here" loads 5 more
 
 const headerV = { hidden: {}, show: { transition: { staggerChildren: 0.12 } } };
 const lineUp = { hidden: { y: '110%' }, show: { y: 0, transition: { duration: 1, ease: EASE } } };
@@ -14,6 +13,10 @@ const fadeUp = {
   hidden: { opacity: 0, y: 20 },
   show: { opacity: 1, y: 0, transition: { duration: 0.8, ease: EASE } },
 };
+
+const PAGE_SIZE = 5; // one row of 5 on desktop; each "Click Here" loads 5 more
+const ITEM_CLASS =
+  'w-[calc((100%_-_var(--g))/2)] sm:w-[calc((100%_-_2*var(--g))/3)] lg:w-[calc((100%_-_4*var(--g))/5)]';
 
 function HandClickIcon({ className }) {
   return (
@@ -36,7 +39,7 @@ function HandClickIcon({ className }) {
   );
 }
 
-function CategoryTabs({ tabs, active, onChange }) {
+function CategoryTabs({ tabs, active, onChange, ariaLabel }) {
   const onKeyDown = (e, i) => {
     if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
     e.preventDefault();
@@ -48,7 +51,7 @@ function CategoryTabs({ tabs, active, onChange }) {
   return (
     <div
       role="tablist"
-      aria-label="Short video categories"
+      aria-label={ariaLabel}
       className="no-scrollbar mx-auto flex w-full max-w-full items-center justify-start gap-[max(1.1rem,3.2cqw)] overflow-x-auto px-1 md:justify-center"
     >
       {tabs.map((tab, i) => {
@@ -81,32 +84,56 @@ function CategoryTabs({ tabs, active, onChange }) {
   );
 }
 
-export function ShortVideosSection() {
+export function ShortVideosSection({
+  id,
+  headingAccent = 'SHORT',
+  headingRest = 'VIDEOS',
+  categories = shortFormCategories,
+  data = shortFormData,
+  ariaLabel = 'Short video categories',
+}) {
   const prefersReduced = useReducedMotion();
-  const [activeCategory, setActiveCategory] = useState(
-    shortFormCategories[0]?.id ?? 'talking-head'
-  );
+
+  const [activeCategory, setActiveCategory] = useState(categories[0]?.id);
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
   const [playingId, setPlayingId] = useState(null); // card playing inline
-  const [expandedVideo, setExpandedVideo] = useState(null); // large player (optional)
+  const [expandedVideo, setExpandedVideo] = useState(null); // large player
 
-  const all = shortFormData[activeCategory] || [];
+  const all = data[activeCategory] || [];
   const items = all.slice(0, visibleCount);
   const hasMore = all.length > visibleCount;
+  const showTabs = categories.length > 1;
+  const canToggle = all.length > PAGE_SIZE; // show the button only if there is more than one page
+  const sectionRef = useRef(null);
 
-  const handleCategoryChange = (id) => {
-    setActiveCategory(id);
+  const handleCategoryChange = (catId) => {
+    setActiveCategory(catId);
     setVisibleCount(PAGE_SIZE);
     setPlayingId(null);
   };
 
+  const handleLoadMore = () => setVisibleCount((c) => Math.min(c + PAGE_SIZE, all.length));
+
+  const handleShowLess = () => {
+    setVisibleCount(PAGE_SIZE);
+    setPlayingId(null);
+    sectionRef.current?.scrollIntoView({
+      behavior: prefersReduced ? 'auto' : 'smooth',
+      block: 'start',
+    });
+  };
+
   const handleExpand = (item) => {
-    setPlayingId(null); // stop the inline player so audio doesn't double up
+    setPlayingId(null); // stop inline player so audio doesn't double up
     setExpandedVideo(item);
   };
 
   return (
-    <section className="select-none bg-white px-4 pb-[clamp(3rem,6vw,7rem)] pt-[clamp(3rem,6vw,7rem)] sm:px-8 lg:px-[6.4vw]">
+    <section
+      id={id}
+      ref={sectionRef}
+      className="select-none bg-white px-4 pb-[clamp(3rem,6vw,7rem)] pt-[clamp(3rem,6vw,7rem)] sm:px-8 lg:px-[6.4vw]"
+    >
       <div className="mx-auto w-full max-w-[1680px] [container-type:inline-size]">
         {/* ---------- Heading ---------- */}
         <motion.div
@@ -119,22 +146,25 @@ export function ShortVideosSection() {
           <h2 className="text-[length:clamp(1.6rem,3.65cqw,4.5rem)] font-medium leading-[1.15] tracking-[-0.01em]">
             <span className="block overflow-hidden pb-[0.1em]">
               <motion.span variants={lineUp} className="block">
-                <span className="text-accent">SHORT</span>{' '}
-                <span className="text-[#2B2B2B]">VIDEOS</span>
+                <span className="text-accent">{headingAccent}</span>{' '}
+                <span className="text-[#2B2B2B]">{headingRest}</span>
               </motion.span>
             </span>
           </h2>
 
-          <motion.div variants={fadeUp} className="mt-[max(1rem,2.6cqw)]">
-            <CategoryTabs
-              tabs={shortFormCategories}
-              active={activeCategory}
-              onChange={handleCategoryChange}
-            />
-          </motion.div>
+          {showTabs && (
+            <motion.div variants={fadeUp} className="mt-[max(1rem,2.6cqw)]">
+              <CategoryTabs
+                tabs={categories}
+                active={activeCategory}
+                onChange={handleCategoryChange}
+                ariaLabel={ariaLabel}
+              />
+            </motion.div>
+          )}
         </motion.div>
 
-        {/* ---------- Grid: 5 per row, incomplete rows are centered ---------- */}
+        {/* ---------- Grid: incomplete rows are centered ---------- */}
         <AnimatePresence mode="wait">
           <motion.div
             key={activeCategory}
@@ -143,7 +173,7 @@ export function ShortVideosSection() {
             exit={{ opacity: 0, transition: { duration: 0.25 } }}
             transition={{ duration: 0.4 }}
             style={{ '--g': 'max(0.75rem,1.2cqw)' }}
-            className="mt-[max(1.25rem,3cqw)] flex flex-wrap justify-center gap-[var(--g)]"
+            className={`${showTabs ? 'mt-[max(1.25rem,3cqw)]' : 'mt-[max(1.5rem,3.5cqw)]'} flex flex-wrap justify-center gap-[var(--g)]`}
           >
             {items.map((item, i) => (
               <motion.div
@@ -151,7 +181,7 @@ export function ShortVideosSection() {
                 initial={prefersReduced ? false : { opacity: 0, y: 16 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.5, ease: EASE, delay: (i % PAGE_SIZE) * 0.05 }}
-                className="w-[calc((100%_-_var(--g))/2)] sm:w-[calc((100%_-_2*var(--g))/3)] lg:w-[calc((100%_-_4*var(--g))/5)]"
+                className={ITEM_CLASS}
               >
                 <ShortVideoCard
                   item={item}
@@ -165,8 +195,8 @@ export function ShortVideosSection() {
           </motion.div>
         </AnimatePresence>
 
-        {/* ---------- Load more (only when there are more than shown) ---------- */}
-        {hasMore && (
+        {/* ---------- Load more ---------- */}
+        {canToggle && (
           <motion.div
             initial={prefersReduced ? false : { opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
@@ -176,22 +206,27 @@ export function ShortVideosSection() {
           >
             <button
               type="button"
-              onClick={() => setVisibleCount((c) => c + PAGE_SIZE)}
+              onClick={hasMore ? handleLoadMore : handleShowLess}
+              aria-expanded={!hasMore}
               className="group inline-flex h-[max(2.5rem,5.5cqw)] cursor-pointer items-center justify-center gap-[max(0.4rem,0.65cqw)] whitespace-nowrap rounded-[max(0.6rem,1.35cqw)] border border-ink bg-white px-[max(1.2rem,3.2cqw)] text-[length:max(0.78rem,1.4cqw)] font-normal text-ink outline-none transition-[background-color,color,transform] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-ink hover:text-white focus-visible:ring-2 focus-visible:ring-ink/40 active:scale-[0.97]"
             >
-              <span>Click Here</span>
-              <HandClickIcon className="h-[1.15em] w-[1.15em] transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-[0.2em] group-hover:-rotate-12" />
+              <span>{hasMore ? 'Click Here' : 'Show Less'}</span>
+              <HandClickIcon
+                className={`h-[1.15em] w-[1.15em] transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-[0.2em] group-hover:-rotate-12 ${
+                  hasMore ? '' : 'rotate-180'
+                }`}
+              />
             </button>
           </motion.div>
         )}
       </div>
 
-      {/* Large player, only opened from the expand button on a playing card */}
+      {/* Large player, opened from the expand button on a playing card */}
       <VideoModal
         isOpen={Boolean(expandedVideo)}
         onClose={() => setExpandedVideo(null)}
         videoSrc={expandedVideo?.video}
-        title={expandedVideo ? `${expandedVideo.title ?? 'Short Video'}` : undefined}
+        title={expandedVideo?.title ?? 'Video'}
       />
     </section>
   );

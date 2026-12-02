@@ -24,6 +24,15 @@ const CHIP =
   'whitespace-nowrap rounded-full border px-[calc(var(--u)*1.5)] py-[calc(var(--u)*0.65)] text-[length:calc(var(--u)*1.05)] font-medium leading-none';
 const DESC = 'text-[length:calc(var(--u)*1.2)] leading-[1.5]';
 
+/* Creators list: show this many rows, scroll if there are more */
+const VISIBLE_ROWS = 10;
+
+// One row = avatar (4u) + vertical padding (1.3u) + border (2px); gap between rows = 0.75u
+// Extra 0.8u is breathing room so the hover lift and bottom shadow aren't clipped
+const LIST_MAX_H = `calc(var(--u) * ${
+  VISIBLE_ROWS * 5.3 + (VISIBLE_ROWS - 1) * 0.75 + 0.8
+} + ${VISIBLE_ROWS * 2}px)`;
+
 const headerStagger = {
   hidden: {},
   show: { transition: { staggerChildren: 0.12, delayChildren: 0.05 } },
@@ -310,34 +319,41 @@ export function CreatorsToBrands() {
               ))}
             </div>
 
-            <motion.ul
-              variants={listV}
-              initial={prefersReduced ? false : 'hidden'}
-              whileInView="show"
-              viewport={{ once: true, amount: 0.1 }}
-              className="mt-[calc(var(--u)*2.2)] flex flex-col gap-[calc(var(--u)*0.75)]"
+            {/* Scroll container: exactly 10 rows visible, scrolls only if there are more */}
+            <div
+              data-lenis-prevent
+              style={creators.length > VISIBLE_ROWS ? { maxHeight: LIST_MAX_H } : undefined}
+              className="mt-[calc(var(--u)*1.4)] overflow-y-auto overscroll-contain py-[calc(var(--u)*0.4)] pr-[calc(var(--u)*0.6)] [scrollbar-color:#111_transparent] [scrollbar-width:thin] [&::-webkit-scrollbar]:w-[6px] [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-ink [&::-webkit-scrollbar-track]:bg-transparent"
             >
-              {creators.map((creator) => (
-                <motion.li
-                  key={creator.id}
-                  variants={rowV}
-                  whileHover={prefersReduced ? undefined : { y: -2 }}
-                  className="group flex items-center gap-[calc(var(--u)*1.2)] rounded-[calc(var(--u)*1.6)] border border-ink bg-white py-[calc(var(--u)*0.65)] pl-[calc(var(--u)*0.7)] pr-[calc(var(--u)*1.2)] transition-shadow duration-300 ease-out [box-shadow:0_0_0_#111] hover:[box-shadow:0_calc(var(--u)*0.3)_0_#111]"
-                >
-                  <span className="block h-[calc(var(--u)*4)] w-[calc(var(--u)*4)] shrink-0 overflow-hidden rounded-full bg-surface">
-                    <CreatorAvatar creator={creator} />
-                  </span>
-                  <span className="min-w-0">
-                    <span className="block truncate text-[length:calc(var(--u)*1.3)] font-bold leading-tight text-ink transition-colors duration-300 group-hover:text-accent">
-                      {creator.name}
+              <motion.ul
+                variants={listV}
+                initial={prefersReduced ? false : 'hidden'}
+                whileInView="show"
+                viewport={{ once: true, amount: 0.1 }}
+                className="flex flex-col gap-[calc(var(--u)*0.75)]"
+              >
+                {creators.map((creator) => (
+                  <motion.li
+                    key={creator.id}
+                    variants={rowV}
+                    whileHover={prefersReduced ? undefined : { y: -2 }}
+                    className="group flex items-center gap-[calc(var(--u)*1.2)] rounded-[calc(var(--u)*1.6)] border border-ink bg-white py-[calc(var(--u)*0.65)] pl-[calc(var(--u)*0.7)] pr-[calc(var(--u)*1.2)] transition-shadow duration-300 ease-out [box-shadow:0_0_0_#111] hover:[box-shadow:0_calc(var(--u)*0.3)_0_#111]"
+                  >
+                    <span className="block h-[calc(var(--u)*4)] w-[calc(var(--u)*4)] shrink-0 overflow-hidden rounded-full bg-surface">
+                      <CreatorAvatar creator={creator} />
                     </span>
-                    <span className="mt-[calc(var(--u)*0.2)] block truncate text-[length:calc(var(--u)*1)] leading-tight text-[#555]">
-                      {creator.niche} · {withSubs(creator.subscribers)}
+                    <span className="min-w-0">
+                      <span className="block truncate text-[length:calc(var(--u)*1.3)] font-bold leading-tight text-ink transition-colors duration-300 group-hover:text-accent">
+                        {creator.name}
+                      </span>
+                      <span className="mt-[calc(var(--u)*0.2)] block truncate text-[length:calc(var(--u)*1)] leading-tight text-[#555]">
+                        {creator.niche} · {withSubs(creator.subscribers)}
+                      </span>
                     </span>
-                  </span>
-                </motion.li>
-              ))}
-            </motion.ul>
+                  </motion.li>
+                ))}
+              </motion.ul>
+            </div>
           </motion.article>
 
           <div className="flex flex-col gap-[calc(var(--u)*1.7)]">
@@ -372,7 +388,7 @@ export function CreatorsToBrands() {
                 />
               </div>
 
-              <div className="mt-[calc(var(--u)*1.8)] flex items-center gap-[calc(var(--u)*1.4)]">
+              {/* <div className="mt-[calc(var(--u)*1.8)] flex items-center gap-[calc(var(--u)*1.4)]">
                 <div className="flex shrink-0">
                   {podcastCard.avatars.map((color, i) => (
                     <span
@@ -394,7 +410,7 @@ export function CreatorsToBrands() {
                     {podcastCard.showCount}
                   </p>
                 </div>
-              </div>
+              </div> */}
             </motion.article>
 
             <motion.article

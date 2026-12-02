@@ -103,41 +103,55 @@ export const longFormData = {
   'reaction-video': [
     {
       id: 'rv-1',
-      title: 'Director Reacts to Apple Vision Pro UI',
-      poster: 'images/portfolio/long-form/reaction-video/poster-01.webp',
-      video: '/videos/portfolio/long-form/reaction-video/video-01.mp4',
+      title: 'Reaction Video 1',
+      video: 'https://vimeo.com/1250324217',
     },
     {
       id: 'rv-2',
-      title: 'Editors Review Viral Super Bowl Commercials',
-      poster: 'images/portfolio/long-form/reaction-video/poster-02.webp',
-      video: '/videos/portfolio/long-form/reaction-video/video-02.mp4',
-    },
-    {
-      id: 'rv-3',
-      title: 'Sound Designers React to Dune Audio Mix',
-      poster: 'images/portfolio/long-form/reaction-video/poster-03.webp',
-      video: '/videos/portfolio/long-form/reaction-video/video-03.mp4',
+      title: 'Reaction Video 2',
+      video: 'https://vimeo.com/1250323836',
     },
   ],
   podcast: [
     {
       id: 'pc-1',
-      title: 'Founders Deep Dive: 0 to 10M ARR',
-      poster: 'images/portfolio/long-form/podcast/poster-01.webp',
-      video: '/videos/portfolio/long-form/podcast/video-01.mp4',
+      title: 'Podcast 1',
+      video: 'https://vimeo.com/1250352249',
     },
     {
       id: 'pc-2',
-      title: 'Mental Health in High-Pressure Creative Careers',
-      poster: 'images/portfolio/long-form/podcast/poster-02.webp',
-      video: '/videos/portfolio/long-form/podcast/video-02.mp4',
+      title: 'Podcast 2',
+      video: 'https://vimeo.com/1250353455',
     },
     {
       id: 'pc-3',
-      title: 'The Future of AI Filmmaking Tools',
-      poster: 'images/portfolio/long-form/podcast/poster-03.webp',
-      video: '/videos/portfolio/long-form/podcast/video-03.mp4',
+      title: 'Podcast 3',
+      video: 'https://vimeo.com/1250360947',
+    },
+    {
+      id: 'pc-4',
+      title: 'Podcast 4',
+      video: 'https://vimeo.com/1250352250',
+    },
+    {
+      id: 'pc-5',
+      title: 'Podcast 5',
+      video: 'https://vimeo.com/1250352251',
+    },
+    {
+      id: 'pc-6',
+      title: 'Podcast 6',
+      video: 'https://vimeo.com/1250361302',
+    },
+    {
+      id: 'pc-7',
+      title: 'Podcast 7',
+      video: 'https://vimeo.com/1250360983',
+    },
+    {
+      id: 'pc-8',
+      title: 'Podcast 8',
+      video: 'https://vimeo.com/1250352252',
     },
   ],
 
