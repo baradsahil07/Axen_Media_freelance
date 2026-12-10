@@ -42,15 +42,15 @@ function ExpandIcon() {
  */
 export function LandscapeVideoCard({ item, isPlaying, onPlay, onStop, onExpand }) {
   const [thumbFailed, setThumbFailed] = useState(false);
-  const vimeoId = getVimeoId(item.video);
-  const thumb = item.poster || (vimeoId ? `https://vumbnail.com/${vimeoId}.jpg` : null);
+  const vimeoId = getVimeoId(item?.video);
+  const thumb = item?.poster || (vimeoId ? `https://vumbnail.com/${vimeoId}.jpg` : null);
 
   return (
     <div className="relative aspect-video w-full overflow-hidden rounded-[max(0.6rem,1.2cqw)] bg-[#EDEDED]">
       {isPlaying && vimeoId ? (
         <>
           <iframe
-            title={item.title ?? 'Commercial'}
+            title={item?.title ?? 'Commercial'}
             src={`https://player.vimeo.com/video/${vimeoId}?autoplay=1&title=0&byline=0&portrait=0&dnt=1`}
             allow="autoplay; fullscreen; picture-in-picture"
             allowFullScreen
@@ -78,8 +78,8 @@ export function LandscapeVideoCard({ item, isPlaying, onPlay, onStop, onExpand }
       ) : (
         <button
           type="button"
-          onClick={() => onPlay?.(item.id)}
-          aria-label={`Play ${item.title ?? 'video'}`}
+          onClick={() => onPlay?.(item?.id)}
+          aria-label={`Play ${item?.title ?? 'video'}`}
           className="group absolute inset-0 block h-full w-full cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-ink/40"
         >
           {thumb && !thumbFailed && (

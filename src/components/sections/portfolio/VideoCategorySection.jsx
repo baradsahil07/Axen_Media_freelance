@@ -36,7 +36,7 @@ function HandClickIcon({ className }) {
   );
 }
 
-function CategoryTabs({ tabs, active, onChange }) {
+function CategoryTabs({ tabs, active, onChange, ariaLabel }) {
   const onKeyDown = (e, i) => {
     if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
     e.preventDefault();
@@ -48,7 +48,7 @@ function CategoryTabs({ tabs, active, onChange }) {
   return (
     <div
       role="tablist"
-      aria-label="Long-form video categories"
+      aria-label={ariaLabel}
       className="no-scrollbar mx-auto flex w-full max-w-full items-center justify-start gap-[max(1.1rem,3.2cqw)] overflow-x-auto px-1 md:justify-center"
     >
       {tabs.map((tab, i) => {
@@ -81,18 +81,29 @@ function CategoryTabs({ tabs, active, onChange }) {
   );
 }
 
-export function VideoCategorySection() {
+// Defaults are the Long-form values, so <VideoCategorySection /> works as before.
+export function VideoCategorySection({
+  id,
+  headingAccent = 'LONG-FORM',
+  headingRest = 'VIDEOS',
+  categories = longFormCategories,
+  data = longFormData,
+  ariaLabel = 'Long-form video categories',
+}) {
   const prefersReduced = useReducedMotion();
-  const [activeCategory, setActiveCategory] = useState(longFormCategories[0]?.id ?? 'talking-head');
+  const [activeCategory, setActiveCategory] = useState(categories[0]?.id);
   const [selectedVideo, setSelectedVideo] = useState(null);
   const [showAll, setShowAll] = useState(false);
 
-  const items = longFormData[activeCategory] || [];
+  const items = data[activeCategory] || [];
   const displayItems = showAll ? items : items.slice(0, INITIAL_COUNT);
   const hasMore = items.length > INITIAL_COUNT;
 
   return (
-    <section className="select-none bg-white px-4 pb-[clamp(3rem,6vw,7rem)] pt-[clamp(3rem,6vw,7rem)] sm:px-8 lg:px-[6.4vw]">
+    <section
+      id={id}
+      className="select-none bg-white px-4 pb-[clamp(3rem,6vw,7rem)] pt-[clamp(3rem,6vw,7rem)] sm:px-8 lg:px-[6.4vw]"
+    >
       <div className="mx-auto w-full max-w-[1680px] [container-type:inline-size]">
         <motion.div
           variants={headerV}
@@ -104,22 +115,25 @@ export function VideoCategorySection() {
           <h2 className="text-[length:clamp(1.6rem,3.65cqw,4.5rem)] font-medium leading-[1.15] tracking-[-0.01em]">
             <span className="block overflow-hidden pb-[0.1em]">
               <motion.span variants={lineUp} className="block">
-                <span className="text-accent">LONG-FORM</span>{' '}
-                <span className="text-[#2B2B2B]">VIDEOS</span>
+                <span className="text-accent">{headingAccent}</span>{' '}
+                <span className="text-[#2B2B2B]">{headingRest}</span>
               </motion.span>
             </span>
           </h2>
 
-          <motion.div variants={fadeUp} className="mt-[max(1rem,2.6cqw)]">
-            <CategoryTabs
-              tabs={longFormCategories}
-              active={activeCategory}
-              onChange={(id) => {
-                setActiveCategory(id);
-                setShowAll(false); // reset to the default 3 on tab change
-              }}
-            />
-          </motion.div>
+          {categories.length > 1 && (
+            <motion.div variants={fadeUp} className="mt-[max(1rem,2.6cqw)]">
+              <CategoryTabs
+                tabs={categories}
+                active={activeCategory}
+                ariaLabel={ariaLabel}
+                onChange={(tabId) => {
+                  setActiveCategory(tabId);
+                  setShowAll(false); // reset to the default 3 on tab change
+                }}
+              />
+            </motion.div>
+          )}
         </motion.div>
 
         <AnimatePresence mode="wait">
@@ -164,7 +178,7 @@ export function VideoCategorySection() {
         onClose={() => setSelectedVideo(null)}
         videoSrc={selectedVideo?.video}
         poster={selectedVideo?.poster}
-        title={selectedVideo?.title}
+        title={selectedVideo?.title ?? selectedVideo?.name}
       />
     </section>
   );

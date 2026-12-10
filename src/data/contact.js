@@ -1,7 +1,7 @@
 export const contactSubjects = [
   'Video Editing',
-  'Color Grading',
-  'Motion Graphics',
+  'Ai',
+  'Retainer',
   'General Inquiry',
 ];
 

@@ -152,9 +152,9 @@ export function ShortVideoCard({ item, isPlaying, onPlay, onStop, onExpand, clas
           </span>
 
           <span className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/60 via-black/20 to-transparent px-[8%] pb-[6%] pt-[18%] text-left">
-            <span className="block truncate text-[length:max(0.7rem,0.95cqw)] font-bold leading-tight tracking-tight text-white">
+            {/* <span className="block truncate text-[length:max(0.7rem,0.95cqw)] font-bold leading-tight tracking-tight text-white">
               {title}
-            </span>
+            </span> */}
             {item.platform ? (
               <span className="mt-[0.15rem] block text-[length:max(0.55rem,0.7cqw)] font-medium leading-tight text-white/90">
                 {item.platform}

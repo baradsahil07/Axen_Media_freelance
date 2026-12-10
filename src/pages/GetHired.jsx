@@ -57,7 +57,13 @@ export function GetHired() {
             variants={fadeUp}
             className="mt-[max(1.75rem,3.4cqw)] flex flex-wrap items-center justify-center gap-[max(0.75rem,1.2cqw)]"
           >
-            <Button to="/contact" variant="yellow" size="lg" className="px-8 shadow-sm">
+            <Button
+              to="https://docs.google.com/forms/d/e/1FAIpQLSeR64qsKNiHqg5cnnFqoFsE631AmB5piB7MUGrf_8ThYmN9_g/viewform"
+              variant="yellow"
+              target="_blank"
+              size="lg"
+              className="px-8 shadow-sm"
+            >
               Apply to Join Roster
             </Button>
             <Button to="/portfolio" variant="outline" size="lg" className="px-8">
@@ -65,12 +71,12 @@ export function GetHired() {
             </Button>
           </motion.div>
 
-          <motion.p
+          {/* <motion.p
             variants={fadeUp}
             className="mt-[max(2rem,4.5cqw)] text-[length:max(0.75rem,1.1cqw)] text-[#6B6B6B]"
           >
             Note: Official careers dashboard coming soon. Use contact form with portfolio link.
-          </motion.p>
+          </motion.p> */}
         </motion.div>
       </div>
     </main>

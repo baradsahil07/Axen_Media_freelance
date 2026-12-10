@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { motion, useInView } from 'framer-motion';
 import { projects } from '@/data/projects';
-import { SmartImage } from '@/components/media/SmartImage';
 import { VideoModal } from '@/components/media/VideoModal';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
 
@@ -9,7 +8,8 @@ const EASE = [0.22, 1, 0.36, 1];
 const MOVE_SECONDS = 1.1;
 const AUTOPLAY_MS = 4500;
 const SWIPE_DISTANCE = 60;
-const PLAY_RANGE = 2;
+const MOUNT_RANGE = 3; // cards within this distance of the center load their video
+const PLAY_RANGE = 2; // cards within this distance actually play (others stay paused)
 const OPEN_MODAL_ON_CLICK = true;
 
 const SIDE_ASPECTS = [1, 0.6, 0.85, 0.7, 0.95];
@@ -27,7 +27,12 @@ const lineUp = {
   show: { y: 0, transition: { duration: 1, ease: EASE } },
 };
 
-const isEmbedUrl = (url) => /(youtube\.com|youtu\.be|vimeo\.com)/i.test(url || '');
+/* ---------- Vimeo helpers ---------- */
+const getVimeoId = (url) => url?.match(/vimeo\.com\/(?:video\/)?(\d+)/)?.[1] ?? null;
+
+// background=1 → no controls/title, muted, looping. autopause=0 → several can play at once.
+const vimeoBgSrc = (id) =>
+  `https://player.vimeo.com/video/${id}?background=1&autoplay=1&loop=1&muted=1&autopause=0&dnt=1`;
 
 function buildSlides(list) {
   if (!list.length) return [];
@@ -49,60 +54,46 @@ function buildSlides(list) {
 const blurFor = (o) => `blur(${[0, 1.5, 4, 6, 7][Math.min(Math.abs(o), 4)]}px)`;
 const opacityFor = (o) => [1, 1, 0.85, 0.65, 0.45, 0][Math.min(Math.abs(o), 5)];
 
-function SlideMedia({ slide, mount, playing, reduced }) {
-  const videoRef = useRef(null);
-  const [ready, setReady] = useState(false);
-  const [failed, setFailed] = useState(false);
-
-  const canUseVideo = Boolean(slide.video) && !isEmbedUrl(slide.video) && !reduced && !failed;
-  const showVideo = canUseVideo && mount;
+/* ---------- Video inside each card (no poster) ---------- */
+function SlideMedia({ slide, mount, playing }) {
+  const iframeRef = useRef(null);
+  const [loaded, setLoaded] = useState(false);
+  const vimeoId = getVimeoId(slide.video);
 
   useEffect(() => {
-    if (!showVideo) setReady(false);
-  }, [showVideo]);
+    if (!mount) setLoaded(false);
+  }, [mount]);
 
+  // Play / pause through the Vimeo player API
   useEffect(() => {
-    const v = videoRef.current;
-    if (!v) return;
-    v.muted = true;
-    if (v.readyState >= 2) setReady(true);
-    if (playing) v.play().catch(() => {});
-    else v.pause();
-  }, [playing, showVideo]);
+    const win = iframeRef.current?.contentWindow;
+    if (!loaded || !win) return;
+    win.postMessage(
+      JSON.stringify({ method: playing ? 'play' : 'pause' }),
+      'https://player.vimeo.com'
+    );
+  }, [playing, loaded]);
+
+  if (!vimeoId || !mount) return null;
 
   return (
-    <>
-      <SmartImage
-        src={slide.poster}
-        alt={slide.title}
-        position={slide.position ?? 'center'}
-        placeholderLabel={slide.title}
-      />
-
-      {showVideo && (
-        <video
-          ref={videoRef}
-          muted
-          loop
-          playsInline
-          preload="auto"
-          controls={false}
-          disablePictureInPicture
-          tabIndex={-1}
-          aria-hidden="true"
-          poster=""
-          onLoadedData={() => setReady(true)}
-          onPlaying={() => setReady(true)}
-          onError={() => setFailed(true)}
-          className={`pointer-events-none absolute inset-0 h-full w-full object-cover transition-opacity duration-700 ${
-            ready ? 'opacity-100' : 'opacity-0'
-          }`}
-          style={{ objectPosition: slide.position ?? 'center' }}
-        >
-          <source src={slide.video} type="video/mp4" />
-        </video>
-      )}
-    </>
+    <iframe
+      ref={iframeRef}
+      src={vimeoBgSrc(vimeoId)}
+      title={slide.title}
+      allow="autoplay; fullscreen; picture-in-picture"
+      tabIndex={-1}
+      aria-hidden="true"
+      onLoad={() => setLoaded(true)}
+      // Acts like object-cover: always fills the card, whatever its shape
+      className={`pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 border-0 transition-opacity duration-700 ${
+        loaded ? 'opacity-100' : 'opacity-0'
+      }`}
+      style={{
+        width: 'max(100cqw, calc(100cqh * 16 / 9))',
+        height: 'max(100cqh, calc(100cqw * 9 / 16))',
+      }}
+    />
   );
 }
 
@@ -114,6 +105,8 @@ export function ProjectsCarousel() {
 
   const prefersReduced = useReducedMotion();
   const inView = useInView(sectionRef, { amount: 0.3 });
+  // Don't load any Vimeo players until the section is close to the screen
+  const nearView = useInView(sectionRef, { once: true, margin: '400px 0px' });
 
   const slides = useMemo(() => buildSlides(projects), []);
   const n = slides.length;
@@ -278,8 +271,8 @@ export function ProjectsCarousel() {
 
               const wrapped = prevOffsets.current && Math.abs(o - prevOffsets.current[i]) > 1;
 
-              const mount = Math.abs(o) <= PLAY_RANGE;
-              const playing = mount && inView && !selected;
+              const mount = nearView && Math.abs(o) <= MOUNT_RANGE;
+              const playing = !prefersReduced && Math.abs(o) <= PLAY_RANGE && inView && !selected;
 
               return (
                 <motion.div
@@ -287,7 +280,7 @@ export function ProjectsCarousel() {
                   role="button"
                   tabIndex={isCenter ? 0 : -1}
                   aria-hidden={hidden || undefined}
-                  aria-label={isCenter ? slide.title : `Show ${slide.title}`}
+                  aria-label={isCenter ? `Play ${slide.title}` : `Show ${slide.title}`}
                   onClick={() => handleCardClick(slide, o)}
                   onKeyDown={(e) => {
                     if (
@@ -317,14 +310,10 @@ export function ProjectsCarousel() {
                   className={`group absolute left-1/2 overflow-hidden rounded-[clamp(0.6rem,1.15vw,1.4rem)] bg-surface shadow-[0_14px_34px_rgba(0,0,0,0.14)] outline-none will-change-transform focus-visible:ring-4 focus-visible:ring-primary/70 ${
                     hidden ? 'pointer-events-none' : clickable ? 'cursor-pointer' : 'cursor-default'
                   }`}
-                  style={{ zIndex: 20 - Math.abs(o) }}
+                  // container-type lets the video use cqw/cqh to fill the card like object-cover
+                  style={{ zIndex: 20 - Math.abs(o), containerType: 'size' }}
                 >
-                  <SlideMedia
-                    slide={slide}
-                    mount={mount}
-                    playing={playing}
-                    reduced={prefersReduced}
-                  />
+                  <SlideMedia slide={slide} mount={mount} playing={playing} />
                 </motion.div>
               );
             })}
@@ -335,7 +324,6 @@ export function ProjectsCarousel() {
         isOpen={Boolean(selected)}
         onClose={() => setSelected(null)}
         videoSrc={selected?.video}
-        poster={selected?.poster}
         title={selected?.title ?? ''}
       />
     </section>

@@ -9,6 +9,7 @@ import {
 } from '@/components/sections/portfolio';
 import { paidAdsCategories, paidAdsData } from '@/data/paidAds';
 import { tvOttCategories, tvOttData } from '@/data/tvOtt';
+import LandscapeVideosSection from '../components/media/LandscapeVideoCard';
 
 export function Portfolio() {
   useEffect(() => {
@@ -34,7 +35,7 @@ export function Portfolio() {
         layout="portrait"
       />
 
-      <ShortVideosSection
+      <VideoCategorySection
         id="tv-ott-commercial"
         headingAccent="TV & OTT"
         headingRest="COMMERCIAL"

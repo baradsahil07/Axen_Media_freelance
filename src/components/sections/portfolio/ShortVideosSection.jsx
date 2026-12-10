@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { shortFormCategories, shortFormData } from '@/data/shortForm';
 import { ShortVideoCard } from '@/components/media/ShortVideoCard';
+import { LandscapeVideoCard } from '@/components/media/LandscapeVideoCard';
 import { VideoModal } from '@/components/media/VideoModal';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
 
@@ -17,6 +18,11 @@ const fadeUp = {
 const PAGE_SIZE = 5; // one row of 5 on desktop; each "Click Here" loads 5 more
 const ITEM_CLASS =
   'w-[calc((100%_-_var(--g))/2)] sm:w-[calc((100%_-_2*var(--g))/3)] lg:w-[calc((100%_-_4*var(--g))/5)]';
+
+// Horizontal (16:9) layout: 1 per row on mobile, 2 on tablet, 3 on desktop
+const LANDSCAPE_PAGE_SIZE = 3;
+const LANDSCAPE_ITEM_CLASS =
+  'w-full sm:w-[calc((100%_-_var(--g))/2)] lg:w-[calc((100%_-_2*var(--g))/3)]';
 
 function HandClickIcon({ className }) {
   return (
@@ -91,41 +97,38 @@ export function ShortVideosSection({
   categories = shortFormCategories,
   data = shortFormData,
   ariaLabel = 'Short video categories',
+  landscape = false,
 }) {
+  const pageSize = landscape ? LANDSCAPE_PAGE_SIZE : PAGE_SIZE;
+  const itemClass = landscape ? LANDSCAPE_ITEM_CLASS : ITEM_CLASS;
+  const Card = landscape ? LandscapeVideoCard : ShortVideoCard;
+
   const prefersReduced = useReducedMotion();
 
   const [activeCategory, setActiveCategory] = useState(categories[0]?.id);
-  const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
-  const [playingId, setPlayingId] = useState(null); // card playing inline
-  const [expandedVideo, setExpandedVideo] = useState(null); // large player
+  const [visibleCount, setVisibleCount] = useState(pageSize);
+  const [expandedVideo, setExpandedVideo] = useState(null); // video open in the large player
 
   const all = data[activeCategory] || [];
   const items = all.slice(0, visibleCount);
   const hasMore = all.length > visibleCount;
   const showTabs = categories.length > 1;
-  const canToggle = all.length > PAGE_SIZE; // show the button only if there is more than one page
+  const canToggle = all.length > pageSize; // show the button only if there is more than one page
   const sectionRef = useRef(null);
 
   const handleCategoryChange = (catId) => {
     setActiveCategory(catId);
-    setVisibleCount(PAGE_SIZE);
-    setPlayingId(null);
+    setVisibleCount(pageSize);
   };
 
-  const handleLoadMore = () => setVisibleCount((c) => Math.min(c + PAGE_SIZE, all.length));
+  const handleLoadMore = () => setVisibleCount((c) => Math.min(c + pageSize, all.length));
 
   const handleShowLess = () => {
-    setVisibleCount(PAGE_SIZE);
-    setPlayingId(null);
+    setVisibleCount(pageSize);
     sectionRef.current?.scrollIntoView({
       behavior: prefersReduced ? 'auto' : 'smooth',
       block: 'start',
     });
-  };
-
-  const handleExpand = (item) => {
-    setPlayingId(null); // stop inline player so audio doesn't double up
-    setExpandedVideo(item);
   };
 
   return (
@@ -180,15 +183,14 @@ export function ShortVideosSection({
                 key={item.id ?? i}
                 initial={prefersReduced ? false : { opacity: 0, y: 16 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.5, ease: EASE, delay: (i % PAGE_SIZE) * 0.05 }}
-                className={ITEM_CLASS}
+                transition={{ duration: 0.5, ease: EASE, delay: (i % pageSize) * 0.05 }}
+                className={itemClass}
               >
-                <ShortVideoCard
+                {/* Card never plays inline: a click opens the large player */}
+                <Card
                   item={item}
-                  isPlaying={playingId === item.id}
-                  onPlay={setPlayingId}
-                  onStop={() => setPlayingId(null)}
-                  onExpand={handleExpand}
+                  isPlaying={false}
+                  onPlay={() => setExpandedVideo(item)}
                 />
               </motion.div>
             ))}
@@ -221,12 +223,12 @@ export function ShortVideosSection({
         )}
       </div>
 
-      {/* Large player, opened from the expand button on a playing card */}
+      {/* Large player, opened by clicking a card */}
       <VideoModal
         isOpen={Boolean(expandedVideo)}
         onClose={() => setExpandedVideo(null)}
         videoSrc={expandedVideo?.video}
-        title={expandedVideo?.title ?? 'Video'}
+        title={expandedVideo?.title ?? expandedVideo?.name ?? 'Video'}
       />
     </section>
   );

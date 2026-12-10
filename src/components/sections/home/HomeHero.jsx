@@ -18,7 +18,7 @@ export function HomeHero() {
   const subRef = useRef(null);
   const buttonsRef = useRef(null);
   const wordmarkRef = useRef(null); // intro animation target
-  const wordmarkDepthRef = useRef(null); // scroll depth effect target (separate on purpose)
+  const wordmarkFadeRef = useRef(null); // scroll fade-out target (separate on purpose)
   const collageRef = useRef(null);
   const prefersReduced = useReducedMotion();
 
@@ -78,7 +78,46 @@ export function HomeHero() {
         )
         .to(wordmarkRef.current, { y: 0, opacity: 1, duration: 0.9, ease: 'power3.out' }, '-=0.4');
 
-      /* ---------- 2. Collage contents pop in when the collage enters ---------- */
+      /* ---------- 2. Crossfade: wordmark fades OUT, then collage fades IN ---------- */
+      const mm = gsap.matchMedia();
+
+      // Wordmark fade-out (desktop only, since it's only sticky on md+)
+      mm.add('(min-width: 768px)', () => {
+        gsap.fromTo(
+          wordmarkFadeRef.current,
+          { opacity: 1, scale: 1 },
+          {
+            opacity: 0,
+            scale: 0.96,
+            ease: 'none',
+            transformOrigin: '50% 0%',
+            scrollTrigger: {
+              trigger: collageRef.current,
+              start: 'top 90%',
+              end: 'top 55%',
+              scrub: 0.6,
+            },
+          }
+        );
+      });
+
+      // Collage / video fade-in (starts after the wordmark is mostly gone)
+      gsap.fromTo(
+        collageRef.current,
+        { opacity: 0 },
+        {
+          opacity: 1,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: collageRef.current,
+            start: 'top 70%',
+            end: 'top 35%',
+            scrub: 0.6,
+          },
+        }
+      );
+
+      /* ---------- 3. Collage contents pop in once the collage is visible ---------- */
       const floatTweens = floaters.map((el, i) =>
         gsap.to(el, {
           y: i % 2 ? -8 : 8,
@@ -95,7 +134,7 @@ export function HomeHero() {
           defaults: { ease: 'power3.out' },
           scrollTrigger: {
             trigger: collageRef.current,
-            start: 'top 85%',
+            start: 'top 60%',
             once: true,
           },
           onComplete: () => floatTweens.forEach((t) => t.play()),
@@ -122,27 +161,6 @@ export function HomeHero() {
           },
           '-=0.3'
         );
-
-      /* ---------- 3. Soft depth on the wordmark while the collage covers it (desktop) ---------- */
-      const mm = gsap.matchMedia();
-      mm.add('(min-width: 768px)', () => {
-        gsap.fromTo(
-          wordmarkDepthRef.current,
-          { scale: 1, opacity: 1 },
-          {
-            scale: 0.94,
-            opacity: 0.35,
-            ease: 'none',
-            transformOrigin: '50% 0%',
-            scrollTrigger: {
-              trigger: collageRef.current,
-              start: 'top 80%',
-              end: 'top 10%',
-              scrub: 0.6,
-            },
-          }
-        );
-      });
 
       const refresh = () => ScrollTrigger.refresh();
       window.addEventListener('load', refresh);
@@ -204,21 +222,21 @@ export function HomeHero() {
         </div>
       </div>
 
-      {/* STACK: wordmark sticks, collage slides over it */}
+      {/* STACK: wordmark sticks and fades out, collage fades in */}
       <div className="relative">
-        {/* Sticky wordmark (stays at the top while the collage rises over it) */}
+        {/* Sticky wordmark (fades out as the collage arrives) */}
         <div className="md:sticky md:top-0 z-0 w-full max-w-[1680px] mx-auto md:px-8 px-5 text-center">
           <div ref={wordmarkRef}>
-            <div ref={wordmarkDepthRef} className="will-change-transform">
+            <div ref={wordmarkFadeRef} className="will-change-[opacity,transform]">
               <AxenWordmark />
             </div>
           </div>
         </div>
 
-        {/* Collage sheet, covers the wordmark as it scrolls up */}
+        {/* Collage (fades in on scroll, no shadow) */}
         <div
           ref={collageRef}
-          className="relative z-10 bg-white rounded-t-[2rem] md:rounded-t-[3rem] shadow-[0_-24px_48px_-12px_rgba(0,0,0,0.08)] pt-10 md:pt-16 pb-16 sm:pb-24"
+          className="relative z-10 bg-white pt-10 md:pt-16 pb-16 sm:pb-24 will-change-[opacity]"
         >
           <div className="w-full max-w-[1680px] mx-auto md:px-8 px-5 text-center">
             <HeroCollage />

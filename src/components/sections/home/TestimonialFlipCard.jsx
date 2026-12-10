@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { cn } from '@/lib/utils';
-import { SmartImage } from '@/components/media/SmartImage';
+import { resolveAsset } from '@/lib/assets';
 
 const FLIP_DEG = -180;
 const FLIP_SPRING = { type: 'spring', stiffness: 38, damping: 14, mass: 1.1 };
@@ -27,8 +27,11 @@ function QuoteMark({ className }) {
 
 export function TestimonialFlipCard({ item, index, isClone = false, reduced = false, onOpen }) {
   const [flipped, setFlipped] = useState(false);
+  const [imgFailed, setImgFailed] = useState(false);
   const theme = item.theme ?? (index % 2 === 0 ? 'yellow' : 'dark');
+  const src = item.image ? resolveAsset(item.image) : null;
   const canOpen = Boolean(item.video);
+  const label = item.role ? `${item.name}, ${item.role}` : item.name;
 
   const handlePointerEnter = (e) => e.pointerType === 'mouse' && setFlipped(true);
   const handlePointerLeave = (e) => e.pointerType === 'mouse' && setFlipped(false);
@@ -45,7 +48,7 @@ export function TestimonialFlipCard({ item, index, isClone = false, reduced = fa
   return (
     <div
       role={isClone ? undefined : 'group'}
-      aria-label={isClone ? undefined : `${item.name}, ${item.role}`}
+      aria-label={isClone ? undefined : label}
       aria-hidden={isClone || undefined}
       tabIndex={isClone ? -1 : 0}
       onPointerEnter={handlePointerEnter}
@@ -67,18 +70,34 @@ export function TestimonialFlipCard({ item, index, isClone = false, reduced = fa
         animate={{ rotateY: flipped ? FLIP_DEG : 0 }}
         transition={reduced ? { duration: 0 } : FLIP_SPRING}
       >
+        {/* Front: photo on yellow / black */}
         <div
           className={cn('absolute inset-0 overflow-hidden rounded-full', THEMES[theme])}
           style={faceStyle}
         >
-          <SmartImage
-            src={item.image}
-            alt={`${item.name}, ${item.role}`}
-            position={item.imagePosition ?? 'center'}
-            placeholderLabel={item.name}
-          />
+          {src && !imgFailed ? (
+            <img
+              src={src}
+              alt={label}
+              draggable={false}
+              onError={() => setImgFailed(true)}
+              className="h-full w-full object-cover"
+              style={{ objectPosition: item.imagePosition ?? 'center' }}
+            />
+          ) : (
+            <div
+              className={cn(
+                'flex h-full w-full flex-col items-center justify-center gap-2 px-10 text-center',
+                theme === 'dark' ? 'text-white' : 'text-ink'
+              )}
+            >
+              <p className="font-bold">{item.name}</p>
+              <p className="break-all text-xs">Image not found: {item.image}</p>
+            </div>
+          )}
         </div>
 
+        {/* Back: quote and name */}
         <div
           className="absolute inset-0 overflow-hidden rounded-full border border-black/10 bg-white [container-type:inline-size]"
           style={{ ...faceStyle, transform: 'rotateY(180deg)' }}
@@ -94,9 +113,11 @@ export function TestimonialFlipCard({ item, index, isClone = false, reduced = fa
               <p className="text-[length:max(0.95rem,3.1cqw)] font-extrabold leading-tight tracking-tight text-ink">
                 {item.name}
               </p>
-              <p className="text-[length:max(0.75rem,2.5cqw)] leading-snug text-ink/80">
-                {item.role}
-              </p>
+              {item.role ? (
+                <p className="text-[length:max(0.75rem,2.5cqw)] leading-snug text-ink/80">
+                  {item.role}
+                </p>
+              ) : null}
             </div>
           </div>
         </div>

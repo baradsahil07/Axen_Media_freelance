@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
-import { motion } from 'framer-motion';
+import { motion, useInView, animate } from 'framer-motion';
 import { Play } from 'lucide-react';
 import { creators } from '@/data/creators';
 import { youtubeCard, podcastCard, brandFilmCard } from '@/data/creatorsToBrands';
@@ -16,7 +16,6 @@ const UNIT = 'max(0.66rem, 1cqw)';
 const CARD =
   'relative flex flex-col rounded-[calc(var(--u)*3.8)] border border-ink md:p-[calc(var(--u)*3)] p-[calc(var(--u)*2)]';
 const CARD_SHADOW = { boxShadow: 'calc(var(--u) * 0.3) calc(var(--u) * 0.55) 0 #111' };
-const ROW_SHADOW = { boxShadow: '0 calc(var(--u) * 0.3) 0 #111' };
 const NUM = 'text-[length:calc(var(--u)*3.5)] font-bold leading-none tracking-[-0.03em]';
 const TAG =
   'whitespace-nowrap rounded-full border px-[calc(var(--u)*1.5)] py-[calc(var(--u)*0.6)] text-[length:calc(var(--u)*1)] font-medium uppercase leading-none tracking-wide';
@@ -24,11 +23,13 @@ const CHIP =
   'whitespace-nowrap rounded-full border px-[calc(var(--u)*1.5)] py-[calc(var(--u)*0.65)] text-[length:calc(var(--u)*1.05)] font-medium leading-none';
 const DESC = 'text-[length:calc(var(--u)*1.2)] leading-[1.5]';
 
-/* Creators list: show this many rows, scroll if there are more */
-const VISIBLE_ROWS = 10;
+/* ---------- Creators list: auto-scroll ---------- */
+const VISIBLE_ROWS = 10; // rows shown at once
+const PAUSE_MS = 2000; // stays still for 2 seconds
+const SCROLL_SECONDS = 0.8; // then scrolls up by one row
 
 // One row = avatar (4u) + vertical padding (1.3u) + border (2px); gap between rows = 0.75u
-// Extra 0.8u is breathing room so the hover lift and bottom shadow aren't clipped
+// Extra 0.8u is breathing room so the hover lift isn't clipped
 const LIST_MAX_H = `calc(var(--u) * ${
   VISIBLE_ROWS * 5.3 + (VISIBLE_ROWS - 1) * 0.75 + 0.8
 } + ${VISIBLE_ROWS * 2}px)`;
@@ -69,7 +70,7 @@ const renderBold = (text) =>
     )
   );
 
-const withSubs = (s = '') => (!s || /subscriber/i.test(s) ? s : `${s} subscribers`);
+const withSubs = (s = '') => (!s || /subscriber|follower/i.test(s) ? s : `${s} subscribers`);
 const initials = (name = '') =>
   name
     .split(' ')
@@ -99,11 +100,167 @@ function CreatorAvatar({ creator }) {
   );
 }
 
+function CreatorRow({ creator, reduced, hiddenCopy }) {
+  return (
+    <motion.li
+      variants={rowV}
+      aria-hidden={hiddenCopy || undefined}
+      whileHover={reduced ? undefined : { y: -2 }}
+      className="group flex items-center gap-[calc(var(--u)*1.2)] rounded-[calc(var(--u)*1.6)] border border-ink bg-white py-[calc(var(--u)*0.65)] pl-[calc(var(--u)*0.7)] pr-[calc(var(--u)*1.2)] transition-shadow duration-300 ease-out [box-shadow:0_0_0_#111] hover:[box-shadow:0_calc(var(--u)*0.3)_0_#111]"
+    >
+      <span className="block h-[calc(var(--u)*4)] w-[calc(var(--u)*4)] shrink-0 overflow-hidden rounded-full bg-surface">
+        <CreatorAvatar creator={creator} />
+      </span>
+      <span className="min-w-0">
+        <span className="block truncate text-[length:calc(var(--u)*1.3)] font-bold leading-tight text-ink transition-colors duration-300 group-hover:text-accent">
+          {creator.name}
+        </span>
+        <span className="mt-[calc(var(--u)*0.2)] block truncate text-[length:calc(var(--u)*1)] leading-tight text-[#555]">
+          {creator.niche} · {withSubs(creator.subscribers)}
+        </span>
+      </span>
+    </motion.li>
+  );
+}
+
+/* Shows VISIBLE_ROWS creators. Every 2s the list moves up by one row, endlessly.
+   No scrollbar. Pauses on hover and while off screen. */
+function CreatorsAutoScroll({ reduced }) {
+  const viewportRef = useRef(null);
+  const trackRef = useRef(null);
+  const listRef = useRef(null);
+  const indexRef = useRef(0);
+  const hoverRef = useRef(false);
+
+  const inView = useInView(viewportRef, { amount: 0.2 });
+  const needsScroll = creators.length > VISIBLE_ROWS;
+  const autoScroll = needsScroll && !reduced;
+
+  useEffect(() => {
+    const track = trackRef.current;
+    const list = listRef.current;
+    if (!autoScroll || !inView || !track || !list) return;
+
+    let stopped = false;
+    let timer;
+    let controls;
+
+    // Distance from one row to the next (row height + gap), measured live
+    const rowStep = () => {
+      const rows = list.children;
+      return rows.length > 1 ? rows[1].offsetTop - rows[0].offsetTop : 0;
+    };
+
+    const tick = () => {
+      timer = setTimeout(async () => {
+        if (stopped) return;
+        if (hoverRef.current) return tick(); // wait while the user hovers
+
+        indexRef.current += 1;
+        controls = animate(
+          track,
+          { y: -indexRef.current * rowStep() },
+          { duration: SCROLL_SECONDS, ease: EASE }
+        );
+        await controls;
+        if (stopped) return;
+
+        // Reached the duplicate copy: jump back to the start invisibly (seamless loop)
+        if (indexRef.current >= creators.length) {
+          indexRef.current = 0;
+          animate(track, { y: 0 }, { duration: 0 });
+        }
+        tick();
+      }, PAUSE_MS);
+    };
+
+    tick();
+    return () => {
+      stopped = true;
+      clearTimeout(timer);
+      controls?.stop();
+    };
+  }, [autoScroll, inView]);
+
+  // The list is rendered twice so the loop never shows an empty gap
+  const rows = autoScroll ? [...creators, ...creators] : creators;
+
+  return (
+    <div
+      ref={viewportRef}
+      onPointerEnter={(e) => e.pointerType === 'mouse' && (hoverRef.current = true)}
+      onPointerLeave={() => (hoverRef.current = false)}
+      style={needsScroll ? { height: LIST_MAX_H } : undefined}
+      className={`mt-[calc(var(--u)*1.4)] py-[calc(var(--u)*0.4)] ${
+        autoScroll
+          ? 'overflow-hidden'
+          : 'overflow-y-auto overscroll-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden'
+      }`}
+      data-lenis-prevent={autoScroll ? undefined : true}
+    >
+      <div ref={trackRef} className="will-change-transform">
+        <motion.ul
+          ref={listRef}
+          variants={listV}
+          initial={reduced ? false : 'hidden'}
+          whileInView="show"
+          viewport={{ once: true, amount: 0.1 }}
+          className="flex flex-col gap-[calc(var(--u)*0.75)]"
+        >
+          {rows.map((creator, i) => (
+            <CreatorRow
+              key={`${creator.id}-${i}`}
+              creator={creator}
+              reduced={reduced}
+              hiddenCopy={i >= creators.length}
+            />
+          ))}
+        </motion.ul>
+      </div>
+    </div>
+  );
+}
+
 /* ---------- Podcast card video player (no controls, autoplay, muted, loop) ---------- */
 
 function getVimeoParts(url = '') {
   const m = url.match(/vimeo\.com\/(\d+)(?:\/([a-zA-Z0-9]+))?/);
   return { id: m?.[1], hash: m?.[2] };
+}
+
+// Background player: no controls, autoplay, muted, loop. autopause=0 lets several play at once.
+function vimeoBgSrc(url) {
+  const { id, hash } = getVimeoParts(url);
+  if (!id) return null;
+  return `https://player.vimeo.com/video/${id}?${
+    hash ? `h=${hash}&` : ''
+  }background=1&autoplay=1&muted=1&loop=1&autopause=0&title=0&byline=0&portrait=0&dnt=1`;
+}
+
+/* One vertical short. The 9:16 video always fills its column (like object-cover). */
+function ShortClip({ src, title }) {
+  const [loaded, setLoaded] = useState(false);
+  return (
+    <div
+      className="relative h-full flex-1 overflow-hidden rounded-[calc(var(--u)*1.4)] bg-[#161616]"
+      style={{ containerType: 'size' }}
+    >
+      <iframe
+        src={src}
+        title={title}
+        allow="autoplay; fullscreen; picture-in-picture"
+        loading="lazy"
+        onLoad={() => setLoaded(true)}
+        className={`pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 border-0 transition-opacity duration-700 ${
+          loaded ? 'opacity-100' : 'opacity-0'
+        }`}
+        style={{
+          width: 'max(100cqw, calc(100cqh * 9 / 16))',
+          height: 'max(100cqh, calc(100cqw * 16 / 9))',
+        }}
+      />
+    </div>
+  );
 }
 
 function PodcastPlayer({ tab }) {
@@ -117,12 +274,9 @@ function PodcastPlayer({ tab }) {
     v.play().catch(() => {});
   }, [tab.id]);
 
-  const { id, hash } = getVimeoParts(tab.type === 'vimeo' ? tab.src : '');
-  const vimeoSrc = id
-    ? `https://player.vimeo.com/video/${id}?${
-        hash ? `h=${hash}&` : ''
-      }background=1&autoplay=1&muted=1&loop=1&title=0&byline=0&portrait=0`
-    : null;
+  const singleSrc = tab.type === 'vimeo' ? vimeoBgSrc(tab.src) : null;
+  const shortSrcs =
+    tab.type === 'vimeo-multi' ? (tab.srcs ?? []).map(vimeoBgSrc).filter(Boolean).slice(0, 3) : [];
 
   return (
     <div className="relative aspect-[16/9] w-full overflow-hidden rounded-[calc(var(--u)*2.4)] border border-white/15 bg-black">
@@ -133,14 +287,23 @@ function PodcastPlayer({ tab }) {
         animate={{ opacity: 1 }}
         transition={{ duration: 0.5, ease: EASE }}
       >
-        {tab.type === 'vimeo' && vimeoSrc && (
+        {singleSrc && (
           <iframe
-            src={vimeoSrc}
+            src={singleSrc}
             title={tab.label}
             allow="autoplay; fullscreen; picture-in-picture"
             loading="lazy"
             className="pointer-events-none absolute inset-0 h-full w-full border-0"
           />
+        )}
+
+        {/* 2–3 shorts side by side, each looping on its own */}
+        {shortSrcs.length > 0 && (
+          <div className="absolute inset-0 flex justify-center gap-[calc(var(--u)*0.6)] p-[calc(var(--u)*0.6)]">
+            {shortSrcs.map((src, i) => (
+              <ShortClip key={src} src={src} title={`${tab.label} ${i + 1}`} />
+            ))}
+          </div>
         )}
 
         {tab.type === 'file' && (
@@ -319,41 +482,8 @@ export function CreatorsToBrands() {
               ))}
             </div>
 
-            {/* Scroll container: exactly 10 rows visible, scrolls only if there are more */}
-            <div
-              data-lenis-prevent
-              style={creators.length > VISIBLE_ROWS ? { maxHeight: LIST_MAX_H } : undefined}
-              className="mt-[calc(var(--u)*1.4)] overflow-y-auto overscroll-contain py-[calc(var(--u)*0.4)] pr-[calc(var(--u)*0.6)] [scrollbar-color:#111_transparent] [scrollbar-width:thin] [&::-webkit-scrollbar]:w-[6px] [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-ink [&::-webkit-scrollbar-track]:bg-transparent"
-            >
-              <motion.ul
-                variants={listV}
-                initial={prefersReduced ? false : 'hidden'}
-                whileInView="show"
-                viewport={{ once: true, amount: 0.1 }}
-                className="flex flex-col gap-[calc(var(--u)*0.75)]"
-              >
-                {creators.map((creator) => (
-                  <motion.li
-                    key={creator.id}
-                    variants={rowV}
-                    whileHover={prefersReduced ? undefined : { y: -2 }}
-                    className="group flex items-center gap-[calc(var(--u)*1.2)] rounded-[calc(var(--u)*1.6)] border border-ink bg-white py-[calc(var(--u)*0.65)] pl-[calc(var(--u)*0.7)] pr-[calc(var(--u)*1.2)] transition-shadow duration-300 ease-out [box-shadow:0_0_0_#111] hover:[box-shadow:0_calc(var(--u)*0.3)_0_#111]"
-                  >
-                    <span className="block h-[calc(var(--u)*4)] w-[calc(var(--u)*4)] shrink-0 overflow-hidden rounded-full bg-surface">
-                      <CreatorAvatar creator={creator} />
-                    </span>
-                    <span className="min-w-0">
-                      <span className="block truncate text-[length:calc(var(--u)*1.3)] font-bold leading-tight text-ink transition-colors duration-300 group-hover:text-accent">
-                        {creator.name}
-                      </span>
-                      <span className="mt-[calc(var(--u)*0.2)] block truncate text-[length:calc(var(--u)*1)] leading-tight text-[#555]">
-                        {creator.niche} · {withSubs(creator.subscribers)}
-                      </span>
-                    </span>
-                  </motion.li>
-                ))}
-              </motion.ul>
-            </div>
+            {/* Creators list: auto-scrolls one row every 2 seconds, no scrollbar */}
+            <CreatorsAutoScroll reduced={prefersReduced} />
           </motion.article>
 
           <div className="flex flex-col gap-[calc(var(--u)*1.7)]">
@@ -387,30 +517,6 @@ export function CreatorsToBrands() {
                   reduced={prefersReduced}
                 />
               </div>
-
-              {/* <div className="mt-[calc(var(--u)*1.8)] flex items-center gap-[calc(var(--u)*1.4)]">
-                <div className="flex shrink-0">
-                  {podcastCard.avatars.map((color, i) => (
-                    <span
-                      key={color + i}
-                      className="block h-[calc(var(--u)*4.2)] w-[calc(var(--u)*4.2)] rounded-full"
-                      style={{
-                        backgroundColor: color,
-                        marginLeft: i ? 'calc(var(--u) * -0.8)' : 0,
-                        boxShadow: '0 0 0 calc(var(--u) * 0.25) #111',
-                      }}
-                    />
-                  ))}
-                </div>
-                <div className="min-w-0">
-                  <p className="truncate text-[length:calc(var(--u)*1.2)] font-medium leading-tight text-white">
-                    {podcastCard.showNames}
-                  </p>
-                  <p className="mt-[calc(var(--u)*0.2)] truncate text-[length:calc(var(--u)*1)] leading-tight text-white/50">
-                    {podcastCard.showCount}
-                  </p>
-                </div>
-              </div> */}
             </motion.article>
 
             <motion.article

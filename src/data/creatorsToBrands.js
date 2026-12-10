@@ -16,18 +16,19 @@ export const podcastCard = {
       id: 'long-video',
       label: 'Long video',
       type: 'vimeo',
-      // from longForm.js -> 'talking-head' -> th-1
-      src: 'https://vimeo.com/1243692983',
+      // from longForm.js -> 'podcast' -> pc-1
+      src: 'https://vimeo.com/1250352249',
     },
     {
       id: 'short-clips',
       label: 'Short clips',
-      type: 'vimeo',
-      // from shortForm.js -> s-1
-      src: 'https://vimeo.com/1243740250',
+      type: 'vimeo-multi',
+      srcs: [
+        'https://vimeo.com/1243740250',
+        'https://vimeo.com/1243740265',
+        'https://vimeo.com/1243739613',
+      ],
     },
-    // Audio tab hidden for now
-    // { id: 'audio', label: 'Audio', seconds: 6.5 },
   ],
   showNames: '[Podcast names]',
   showCount: '[00] shows edited so far',
@@ -42,5 +43,5 @@ export const brandFilmCard = {
   poster: 'images/home/brand-film/brand-film-poster.webp',
   video: null,
   caption: '[Brand name] 30s spot',
-  chips: ['TV spots', 'OTT ads', 'Brand films', 'Social cutdowns'],
+  chips: ['Solo', 'Educational', 'Narrative', 'Fiction'],
 };

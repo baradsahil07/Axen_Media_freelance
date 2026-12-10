@@ -2,14 +2,14 @@ export const longFormCategories = [
   { id: 'talking-head', label: 'Talking Head' },
   { id: 'faceless', label: 'Faceless' },
   { id: 'vlog-style', label: 'Vlog Style' },
-  { id: 'reaction-video', label: 'Reaction Video' },
+  { id: 'reaction-video', label: 'Reaction/ Gaming ' },
   { id: 'podcast', label: 'Podcast' },
   { id: 'real-estate & commercial', label: 'Real-estate & Commercial' },
 ];
 
 export const longFormData = {
   'talking-head': [
-    { id: 'th-1', title: 'I HIRED AN AI EMPLOYEE', video: 'https://vimeo.com/1243692983' },
+    
     { id: 'th-2', title: '3 Ai side Hustles', video: 'https://vimeo.com/1237183909' },
     {
       id: 'th-3',
@@ -28,6 +28,7 @@ export const longFormData = {
       title: 'Why 95% of Airbnb Hosts Burn Out',
       video: 'https://vimeo.com/1200460014',
     },
+    { id: 'th-1', title: 'I HIRED AN AI EMPLOYEE', video: 'https://vimeo.com/1243692983' },
     { id: 'th-8', title: 'How To Lose Fat', video: 'https://vimeo.com/1200459388' },
     {
       id: 'th-9',

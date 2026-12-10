@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
+import { useEffect, useRef, useState } from 'react';
+import { AnimatePresence, motion, useInView } from 'framer-motion';
 import { workflowSteps } from '@/data/workflow';
 import { resolveAsset } from '@/lib/assets';
 import { SmartImage } from '@/components/media/SmartImage';
@@ -12,6 +12,11 @@ const CARD_EASE = 'cubic-bezier(0.22, 1, 0.36, 1)';
 const DIM_OTHERS = 1;
 const ACTIVE_BG = '#FFE11A';
 const SHOW_IDLE_STAGE = false;
+
+// The first step opens by itself when the section scrolls into view,
+// so visitors see what hovering does. It's also where things return when the mouse leaves.
+const DEFAULT_STEP_ID = workflowSteps[0]?.id ?? null;
+const AUTO_OPEN_DELAY_MS = 700; // wait for the list to finish animating in
 
 const APPS = {
   premiere: {
@@ -319,8 +324,30 @@ function Stage({ activeStep, reduced }) {
 
 export function WorkflowSection() {
   const prefersReduced = useReducedMotion();
+  const listRef = useRef(null);
+  const userTouched = useRef(false); // true once the visitor hovers/taps a step
+  const listInView = useInView(listRef, { once: true, amount: 0.3 });
+
   const [activeId, setActiveId] = useState(null);
   const activeStep = workflowSteps.find((s) => s.id === activeId) ?? null;
+
+  // Pick a step (marks that the visitor is interacting, so auto-open won't override them)
+  const selectStep = (id) => {
+    userTouched.current = true;
+    setActiveId(id);
+  };
+
+  // Open the first step automatically when the list scrolls into view
+  useEffect(() => {
+    if (!listInView || !DEFAULT_STEP_ID) return;
+    const t = setTimeout(
+      () => {
+        if (!userTouched.current) setActiveId(DEFAULT_STEP_ID);
+      },
+      prefersReduced ? 0 : AUTO_OPEN_DELAY_MS
+    );
+    return () => clearTimeout(t);
+  }, [listInView, prefersReduced]);
 
   useEffect(() => {
     workflowSteps.forEach((step) =>
@@ -352,20 +379,21 @@ export function WorkflowSection() {
               variants={fadeUp}
               className="max-w-[calc(var(--u)*50)] text-[length:calc(var(--u)*1.4)] leading-[1.5] text-[#21272A]"
             >
-              Welcome to our platform! Explore a world of possibilities and discover tools that can
-              enhance your productivity.
+              Get a better idea of what our workflow looks like
             </motion.p>
           </motion.div>
 
           <div className="mt-[calc(var(--u)*2)] grid gap-[calc(var(--u)*2.1)] lg:grid-cols-2">
             <motion.ul
+              ref={listRef}
               variants={listV}
               initial="hidden"
               whileInView="show"
               viewport={{ once: true, amount: 0.08 }}
-              onPointerLeave={(e) => e.pointerType === 'mouse' && setActiveId(null)}
+              // Mouse leaves the list → go back to the first step (never empty)
+              onPointerLeave={(e) => e.pointerType === 'mouse' && setActiveId(DEFAULT_STEP_ID)}
               onBlur={(e) => {
-                if (!e.currentTarget.contains(e.relatedTarget)) setActiveId(null);
+                if (!e.currentTarget.contains(e.relatedTarget)) setActiveId(DEFAULT_STEP_ID);
               }}
               className="flex flex-col gap-[calc(var(--u)*1.3)]"
             >
@@ -377,13 +405,14 @@ export function WorkflowSection() {
                     key={step.id}
                     variants={rowV}
                     tabIndex={0}
-                    onPointerEnter={(e) => e.pointerType === 'mouse' && setActiveId(step.id)}
+                    onPointerEnter={(e) => e.pointerType === 'mouse' && selectStep(step.id)}
                     onFocus={(e) =>
-                      e.currentTarget.matches(':focus-visible') && setActiveId(step.id)
+                      e.currentTarget.matches(':focus-visible') && selectStep(step.id)
                     }
                     onClick={(e) => {
+                      // Touch: tap opens that step (one is always open)
                       if (e.nativeEvent.pointerType && e.nativeEvent.pointerType !== 'mouse') {
-                        setActiveId((cur) => (cur === step.id ? null : step.id));
+                        selectStep(step.id);
                       }
                     }}
                     className="outline-none focus-visible:[&>div]:ring-4 focus-visible:[&>div]:ring-primary/70"
