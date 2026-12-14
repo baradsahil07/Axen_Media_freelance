@@ -1,4 +1,3 @@
-// One category only, so the section shows no tabs.
 export const tvOttCategories = [{ id: 'tv-ott', label: 'TV & OTT Commercial' }];
 
 export const tvOttData = {

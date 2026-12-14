@@ -28,7 +28,6 @@ export function VideoCard({ item, onPlay, index = 0 }) {
   const [failed, setFailed] = useState(false);
   const [autoPoster, setAutoPoster] = useState(null);
 
-  // Vimeo links without a poster get their thumbnail fetched automatically
   useEffect(() => {
     if (item.poster || !isVimeo(item.video)) return;
     let alive = true;

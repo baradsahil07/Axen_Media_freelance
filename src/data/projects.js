@@ -1,7 +1,3 @@
-// Curated showcase: 8 best picks from the full portfolio.
-// Talking Head = 3 of 8 (37.5%), our main niche, spread through the list.
-// No posters: cards play the Vimeo video directly.
-
 export const projects = [
   {
     id: 'proj-1',

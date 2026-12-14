@@ -7,11 +7,7 @@ import { clientLogos } from '@/data/clients';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
 
 const EASE = [0.22, 1, 0.36, 1];
-
-// Speed in pixels per second. The loop duration is measured from the real track
-// width, so the speed feels the same no matter how many logos you have.
 const SPEED_PX_PER_SEC = 70;
-// On hover the marquee eases down to this fraction of full speed (never fully stops).
 const HOVER_SPEED = 0.25;
 
 const headerStagger = {
@@ -23,8 +19,6 @@ const fadeUp = {
   show: { opacity: 1, y: 0, transition: { duration: 0.8, ease: EASE } },
 };
 
-// Progressive blur: stacked backdrop-blur layers, each reaching less far inward
-// and blurring more, so the blur ramps up smoothly toward the outer edge.
 const BLUR_LAYERS = [
   { blur: 1, reach: 100 },
   { blur: 2, reach: 72 },
@@ -56,7 +50,6 @@ function EdgeBlur({ side }) {
           />
         );
       })}
-      {/* soft white fade on top so logos dissolve into the background */}
       <div
         className="absolute inset-0"
         style={{
@@ -114,12 +107,11 @@ export function BrandsMarquee() {
       if (prefersReduced || !trackRef.current) return;
 
       const track = trackRef.current;
-      // The track holds two identical groups; one group's width is one full loop.
       const loopWidth = track.scrollWidth / 2;
       const duration = Math.max(loopWidth / SPEED_PX_PER_SEC, 10);
 
       const tween = gsap.to(track, {
-        xPercent: -50, // moves toward the left, then seamlessly repeats
+        xPercent: -50,
         ease: 'none',
         duration,
         repeat: -1,
@@ -175,7 +167,6 @@ export function BrandsMarquee() {
         </motion.h3>
       </motion.div>
 
-      {/* Outer wrapper: positions the edge blurs and receives hover */}
       <motion.div
         ref={rowRef}
         initial={{ opacity: 0, y: 24 }}
@@ -187,7 +178,6 @@ export function BrandsMarquee() {
         <EdgeBlur side="left" />
         <EdgeBlur side="right" />
 
-        {/* Inner clip: container-type lets the slots size with cqw */}
         <div className="w-full overflow-hidden [container-type:inline-size]">
           <div ref={trackRef} className="flex w-max items-center will-change-transform">
             {(prefersReduced ? [0] : [0, 1]).map((group) => (

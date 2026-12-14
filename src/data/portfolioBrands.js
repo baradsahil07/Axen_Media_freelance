@@ -2,7 +2,7 @@ export const portfolioBrands = [
   {
     id: 'kajabi',
     name: 'Kajabi',
-    caption: 'Promos, podcasts, and event recaps', // TODO: only "...casts, and event recaps" is readable in the design
+    caption: 'Promos, podcasts, and event recaps', 
     logo: 'images/portfolio/brands/kajabi.png',
   },
   {
@@ -13,7 +13,7 @@ export const portfolioBrands = [
   },
   {
     id: 'williams',
-    name: 'Williams', // TODO: the design shows "You Share the Assets" here, which looks like leftover text
+    name: 'Williams', 
     caption: 'Site showcases, listing videos, and reels.',
     logo: 'images/portfolio/brands/williams.png',
   },

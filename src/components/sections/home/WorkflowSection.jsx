@@ -13,10 +13,8 @@ const DIM_OTHERS = 1;
 const ACTIVE_BG = '#FFE11A';
 const SHOW_IDLE_STAGE = false;
 
-// The first step opens by itself when the section scrolls into view,
-// so visitors see what hovering does. It's also where things return when the mouse leaves.
 const DEFAULT_STEP_ID = workflowSteps[0]?.id ?? null;
-const AUTO_OPEN_DELAY_MS = 700; // wait for the list to finish animating in
+const AUTO_OPEN_DELAY_MS = 700;
 
 const APPS = {
   premiere: {
@@ -325,19 +323,17 @@ function Stage({ activeStep, reduced }) {
 export function WorkflowSection() {
   const prefersReduced = useReducedMotion();
   const listRef = useRef(null);
-  const userTouched = useRef(false); // true once the visitor hovers/taps a step
+  const userTouched = useRef(false);
   const listInView = useInView(listRef, { once: true, amount: 0.3 });
 
   const [activeId, setActiveId] = useState(null);
   const activeStep = workflowSteps.find((s) => s.id === activeId) ?? null;
 
-  // Pick a step (marks that the visitor is interacting, so auto-open won't override them)
   const selectStep = (id) => {
     userTouched.current = true;
     setActiveId(id);
   };
 
-  // Open the first step automatically when the list scrolls into view
   useEffect(() => {
     if (!listInView || !DEFAULT_STEP_ID) return;
     const t = setTimeout(
@@ -390,7 +386,6 @@ export function WorkflowSection() {
               initial="hidden"
               whileInView="show"
               viewport={{ once: true, amount: 0.08 }}
-              // Mouse leaves the list → go back to the first step (never empty)
               onPointerLeave={(e) => e.pointerType === 'mouse' && setActiveId(DEFAULT_STEP_ID)}
               onBlur={(e) => {
                 if (!e.currentTarget.contains(e.relatedTarget)) setActiveId(DEFAULT_STEP_ID);
@@ -410,7 +405,6 @@ export function WorkflowSection() {
                       e.currentTarget.matches(':focus-visible') && selectStep(step.id)
                     }
                     onClick={(e) => {
-                      // Touch: tap opens that step (one is always open)
                       if (e.nativeEvent.pointerType && e.nativeEvent.pointerType !== 'mouse') {
                         selectStep(step.id);
                       }

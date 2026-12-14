@@ -8,8 +8,8 @@ const EASE = [0.22, 1, 0.36, 1];
 const MOVE_SECONDS = 1.1;
 const AUTOPLAY_MS = 4500;
 const SWIPE_DISTANCE = 60;
-const MOUNT_RANGE = 3; // cards within this distance of the center load their video
-const PLAY_RANGE = 2; // cards within this distance actually play (others stay paused)
+const MOUNT_RANGE = 3;
+const PLAY_RANGE = 2;
 const OPEN_MODAL_ON_CLICK = true;
 
 const SIDE_ASPECTS = [1, 0.6, 0.85, 0.7, 0.95];
@@ -27,10 +27,8 @@ const lineUp = {
   show: { y: 0, transition: { duration: 1, ease: EASE } },
 };
 
-/* ---------- Vimeo helpers ---------- */
 const getVimeoId = (url) => url?.match(/vimeo\.com\/(?:video\/)?(\d+)/)?.[1] ?? null;
 
-// background=1 → no controls/title, muted, looping. autopause=0 → several can play at once.
 const vimeoBgSrc = (id) =>
   `https://player.vimeo.com/video/${id}?background=1&autoplay=1&loop=1&muted=1&autopause=0&dnt=1`;
 
@@ -54,7 +52,6 @@ function buildSlides(list) {
 const blurFor = (o) => `blur(${[0, 1.5, 4, 6, 7][Math.min(Math.abs(o), 4)]}px)`;
 const opacityFor = (o) => [1, 1, 0.85, 0.65, 0.45, 0][Math.min(Math.abs(o), 5)];
 
-/* ---------- Video inside each card (no poster) ---------- */
 function SlideMedia({ slide, mount, playing }) {
   const iframeRef = useRef(null);
   const [loaded, setLoaded] = useState(false);
@@ -64,7 +61,6 @@ function SlideMedia({ slide, mount, playing }) {
     if (!mount) setLoaded(false);
   }, [mount]);
 
-  // Play / pause through the Vimeo player API
   useEffect(() => {
     const win = iframeRef.current?.contentWindow;
     if (!loaded || !win) return;
@@ -85,7 +81,6 @@ function SlideMedia({ slide, mount, playing }) {
       tabIndex={-1}
       aria-hidden="true"
       onLoad={() => setLoaded(true)}
-      // Acts like object-cover: always fills the card, whatever its shape
       className={`pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 border-0 transition-opacity duration-700 ${
         loaded ? 'opacity-100' : 'opacity-0'
       }`}
@@ -105,7 +100,6 @@ export function ProjectsCarousel() {
 
   const prefersReduced = useReducedMotion();
   const inView = useInView(sectionRef, { amount: 0.3 });
-  // Don't load any Vimeo players until the section is close to the screen
   const nearView = useInView(sectionRef, { once: true, margin: '400px 0px' });
 
   const slides = useMemo(() => buildSlides(projects), []);
@@ -310,7 +304,6 @@ export function ProjectsCarousel() {
                   className={`group absolute left-1/2 overflow-hidden rounded-[clamp(0.6rem,1.15vw,1.4rem)] bg-surface shadow-[0_14px_34px_rgba(0,0,0,0.14)] outline-none will-change-transform focus-visible:ring-4 focus-visible:ring-primary/70 ${
                     hidden ? 'pointer-events-none' : clickable ? 'cursor-pointer' : 'cursor-default'
                   }`}
-                  // container-type lets the video use cqw/cqh to fill the card like object-cover
                   style={{ zIndex: 20 - Math.abs(o), containerType: 'size' }}
                 >
                   <SlideMedia slide={slide} mount={mount} playing={playing} />

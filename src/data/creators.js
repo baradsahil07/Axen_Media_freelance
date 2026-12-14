@@ -1,5 +1,4 @@
-// Sorted by subscribers/followers, highest first.
-// Avatar number = rank (creator-01 = biggest channel).
+
 export const creators = [
   {
     id: 'the-skorys',

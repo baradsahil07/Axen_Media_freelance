@@ -35,11 +35,6 @@ function ExpandIcon() {
   );
 }
 
-/**
- * 16:9 card for TV / OTT commercials.
- * Same props as ShortVideoCard: item, isPlaying, onPlay, onStop, onExpand.
- * Height comes from aspect-video, so it can never be taller than it is wide.
- */
 export function LandscapeVideoCard({ item, isPlaying, onPlay, onStop, onExpand }) {
   const [thumbFailed, setThumbFailed] = useState(false);
   const vimeoId = getVimeoId(item?.video);

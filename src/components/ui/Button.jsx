@@ -3,8 +3,6 @@ import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import { cn } from '@/lib/utils';
 
-// Created once at module level (not inside render).
-// If you're on framer-motion < 11, use `motion(Link)` instead of `motion.create(Link)`.
 const MotionLink = motion.create(Link);
 const MotionAnchor = motion.create('a');
 
@@ -12,12 +10,9 @@ const sizeStyles = {
   sm: 'text-xs px-4 py-2',
   md: 'text-sm sm:text-base px-6 py-2.5 sm:py-3',
   lg: 'text-base sm:text-lg px-8 py-3.5 sm:py-4',
-  // Matches the header "Hire Us" proportions (scales with the parent's font size)
   nav: 'text-[1em] px-[1.7em] py-[0.95em] !font-normal leading-[1.2]',
 };
 
-// base = resting colours, fill = colour that sweeps in on hover,
-// hoverText = text colour once the fill arrives (full class strings so Tailwind keeps them)
 const variants = {
   yellow: {
     base: 'bg-primary text-ink',
@@ -63,7 +58,6 @@ export const Button = forwardRef(function Button(
     disabled = false,
     icon: Icon,
     iconPosition = 'left',
-    // Tailwind class string; the leading ! is needed so it beats the base styles
     radius = '!rounded-[24px]',
     ...props
   },
@@ -97,7 +91,6 @@ export const Button = forwardRef(function Button(
 
   const content = (
     <>
-      {/* Colour that rises from the bottom with a curved leading edge */}
       <span
         aria-hidden="true"
         className={cn(
@@ -111,7 +104,6 @@ export const Button = forwardRef(function Button(
       <span className="relative z-10 inline-flex items-center gap-2">
         {iconPosition === 'left' && icon}
 
-        {/* Text roll: original slides up and out, a copy slides in from below */}
         <span className="relative inline-block overflow-hidden leading-tight">
           <span className="block transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:-translate-y-full">
             {children}

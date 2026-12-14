@@ -1,15 +1,5 @@
 'use client';
-
 import { useEffect, useRef, useState } from 'react';
-
-/*
-  Decorative pop-in elements around the hero headline.
-  - Outer wrapper  -> data-pop (HomeHero animates the pop-in)
-  - Inner wrapper  -> CSS float loop (starts after the pop-in, runs forever)
-
-  Put your avatar files in public/images/home/creators/
-  or change the src values below.
-*/
 
 const AVATARS = [
   {
@@ -85,7 +75,6 @@ const FLOATERS = [
 
 const pad = (n, l = 2) => String(n).padStart(l, '0');
 
-/* ---------- Left card: timeline that keeps "playing" ---------- */
 function TimelineCard() {
   const LOOP_MS = 8000; // one full pass of the timeline
   const FPS = 25;
@@ -96,7 +85,6 @@ function TimelineCard() {
     const start = performance.now();
     let last = 0;
     const tick = (now) => {
-      // update ~25 times per second (matches the frame counter)
       if (now - last >= 1000 / FPS) {
         last = now;
         setElapsed((now - start) % LOOP_MS);
@@ -123,7 +111,6 @@ function TimelineCard() {
       </div>
       <div className="relative h-2 rounded-full bg-yellow-300">
         <div className="h-full rounded-full bg-neutral-900" style={{ width: `${progress}%` }} />
-        {/* playhead */}
         <span
           className="absolute top-1/2 h-3.5 w-1 -translate-y-1/2 rounded-full bg-red-500"
           style={{ left: `calc(${progress}% - 2px)` }}
@@ -133,10 +120,9 @@ function TimelineCard() {
   );
 }
 
-/* ---------- Right card: export that loops ---------- */
 function ExportCard() {
-  const EXPORT_MS = 4500; // 0 -> 100%
-  const HOLD_MS = 1200; // stay on "Done" before restarting
+  const EXPORT_MS = 4500;
+  const HOLD_MS = 1200; 
   const [pct, setPct] = useState(0);
   const raf = useRef(0);
 
@@ -149,7 +135,7 @@ function ExportCard() {
       } else if (t < EXPORT_MS + HOLD_MS) {
         setPct(100);
       } else {
-        start = now; // restart loop
+        start = now;
         setPct(0);
       }
       raf.current = requestAnimationFrame(tick);
@@ -192,7 +178,6 @@ function ExportCard() {
 export function HeroFloaters() {
   return (
     <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-0 hidden md:block">
-      {/* float keyframes */}
       <style>{`
         @keyframes hf-float-a {
           0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); }
@@ -215,7 +200,7 @@ export function HeroFloaters() {
       `}</style>
 
       <div className="relative mx-auto h-full w-full max-w-[1680px]">
-        {/* Avatars */}
+
         {AVATARS.map((a) => (
           <div
             key={a.src}
@@ -239,7 +224,6 @@ export function HeroFloaters() {
           </div>
         ))}
 
-        {/* Left card: timeline */}
         <div
           data-pop="card-left"
           className="absolute left-[2%] top-[24rem] w-[clamp(120px,12vw,210px)]"
@@ -249,7 +233,6 @@ export function HeroFloaters() {
           </div>
         </div>
 
-        {/* Right card: export */}
         <div
           data-pop="card-right"
           className="absolute right-[2%] top-[24rem] w-[clamp(130px,13vw,230px)]"
@@ -259,7 +242,6 @@ export function HeroFloaters() {
           </div>
         </div>
 
-        {/* Floaters */}
         {FLOATERS.map((f, i) => (
           <span key={i} data-pop="floater" className={`absolute ${f.pos}`}>
             <span className={`block ${f.cls} ${f.float}`} style={{ animationDelay: f.delay }} />

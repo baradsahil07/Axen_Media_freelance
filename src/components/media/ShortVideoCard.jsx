@@ -3,7 +3,6 @@ import { Play, Maximize2, X } from 'lucide-react';
 import { resolveAsset } from '@/lib/assets';
 import { cn } from '@/lib/utils';
 
-/* ---------- Vimeo helpers ---------- */
 
 const VIMEO_RE = /vimeo\.com\/(?:video\/)?(\d+)(?:\/([a-zA-Z0-9]+))?/;
 
@@ -14,7 +13,6 @@ function parseVimeo(url) {
 
 const metaCache = new Map();
 
-// Fetches thumbnail + duration from Vimeo's public oEmbed endpoint (cached per URL).
 function fetchVimeoMeta(url) {
   if (!metaCache.has(url)) {
     metaCache.set(
@@ -50,7 +48,6 @@ const fmt = (s) => {
   return `${String(m).padStart(2, '0')}:${String(sec).padStart(2, '0')}`;
 };
 
-/* ---------- Card ---------- */
 
 export function ShortVideoCard({ item, isPlaying, onPlay, onStop, onExpand, className }) {
   const vimeo = parseVimeo(item.video);
@@ -92,7 +89,6 @@ export function ShortVideoCard({ item, isPlaying, onPlay, onStop, onExpand, clas
             />
           )}
 
-          {/* Close + expand (YouTube-style) controls */}
           <div className="absolute right-2 top-2 z-20 flex gap-1.5">
             <button
               type="button"
@@ -119,7 +115,6 @@ export function ShortVideoCard({ item, isPlaying, onPlay, onStop, onExpand, clas
           aria-label={`Play ${title}`}
           className="absolute inset-0 block h-full w-full cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-ink/40"
         >
-          {/* Thumbnail taken from the video itself */}
           {meta?.thumb ? (
             <img
               src={meta.thumb}
@@ -152,9 +147,6 @@ export function ShortVideoCard({ item, isPlaying, onPlay, onStop, onExpand, clas
           </span>
 
           <span className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/60 via-black/20 to-transparent px-[8%] pb-[6%] pt-[18%] text-left">
-            {/* <span className="block truncate text-[length:max(0.7rem,0.95cqw)] font-bold leading-tight tracking-tight text-white">
-              {title}
-            </span> */}
             {item.platform ? (
               <span className="mt-[0.15rem] block text-[length:max(0.55rem,0.7cqw)] font-medium leading-tight text-white/90">
                 {item.platform}

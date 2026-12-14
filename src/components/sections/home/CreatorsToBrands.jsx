@@ -23,13 +23,10 @@ const CHIP =
   'whitespace-nowrap rounded-full border px-[calc(var(--u)*1.5)] py-[calc(var(--u)*0.65)] text-[length:calc(var(--u)*1.05)] font-medium leading-none';
 const DESC = 'text-[length:calc(var(--u)*1.2)] leading-[1.5]';
 
-/* ---------- Creators list: auto-scroll ---------- */
-const VISIBLE_ROWS = 10; // rows shown at once
-const PAUSE_MS = 2000; // stays still for 2 seconds
-const SCROLL_SECONDS = 0.8; // then scrolls up by one row
+const VISIBLE_ROWS = 10; 
+const PAUSE_MS = 2000; 
+const SCROLL_SECONDS = 0.8; 
 
-// One row = avatar (4u) + vertical padding (1.3u) + border (2px); gap between rows = 0.75u
-// Extra 0.8u is breathing room so the hover lift isn't clipped
 const LIST_MAX_H = `calc(var(--u) * ${
   VISIBLE_ROWS * 5.3 + (VISIBLE_ROWS - 1) * 0.75 + 0.8
 } + ${VISIBLE_ROWS * 2}px)`;
@@ -123,8 +120,6 @@ function CreatorRow({ creator, reduced, hiddenCopy }) {
   );
 }
 
-/* Shows VISIBLE_ROWS creators. Every 2s the list moves up by one row, endlessly.
-   No scrollbar. Pauses on hover and while off screen. */
 function CreatorsAutoScroll({ reduced }) {
   const viewportRef = useRef(null);
   const trackRef = useRef(null);
@@ -145,7 +140,6 @@ function CreatorsAutoScroll({ reduced }) {
     let timer;
     let controls;
 
-    // Distance from one row to the next (row height + gap), measured live
     const rowStep = () => {
       const rows = list.children;
       return rows.length > 1 ? rows[1].offsetTop - rows[0].offsetTop : 0;
@@ -154,7 +148,7 @@ function CreatorsAutoScroll({ reduced }) {
     const tick = () => {
       timer = setTimeout(async () => {
         if (stopped) return;
-        if (hoverRef.current) return tick(); // wait while the user hovers
+        if (hoverRef.current) return tick();
 
         indexRef.current += 1;
         controls = animate(
@@ -165,7 +159,6 @@ function CreatorsAutoScroll({ reduced }) {
         await controls;
         if (stopped) return;
 
-        // Reached the duplicate copy: jump back to the start invisibly (seamless loop)
         if (indexRef.current >= creators.length) {
           indexRef.current = 0;
           animate(track, { y: 0 }, { duration: 0 });
@@ -182,7 +175,6 @@ function CreatorsAutoScroll({ reduced }) {
     };
   }, [autoScroll, inView]);
 
-  // The list is rendered twice so the loop never shows an empty gap
   const rows = autoScroll ? [...creators, ...creators] : creators;
 
   return (
@@ -221,14 +213,12 @@ function CreatorsAutoScroll({ reduced }) {
   );
 }
 
-/* ---------- Podcast card video player (no controls, autoplay, muted, loop) ---------- */
 
 function getVimeoParts(url = '') {
   const m = url.match(/vimeo\.com\/(\d+)(?:\/([a-zA-Z0-9]+))?/);
   return { id: m?.[1], hash: m?.[2] };
 }
 
-// Background player: no controls, autoplay, muted, loop. autopause=0 lets several play at once.
 function vimeoBgSrc(url) {
   const { id, hash } = getVimeoParts(url);
   if (!id) return null;
@@ -237,7 +227,6 @@ function vimeoBgSrc(url) {
   }background=1&autoplay=1&muted=1&loop=1&autopause=0&title=0&byline=0&portrait=0&dnt=1`;
 }
 
-/* One vertical short. The 9:16 video always fills its column (like object-cover). */
 function ShortClip({ src, title }) {
   const [loaded, setLoaded] = useState(false);
   return (
@@ -266,7 +255,6 @@ function ShortClip({ src, title }) {
 function PodcastPlayer({ tab }) {
   const videoRef = useRef(null);
 
-  // Some browsers ignore the autoPlay attribute, so force muted playback.
   useEffect(() => {
     const v = videoRef.current;
     if (!v) return;
@@ -297,7 +285,6 @@ function PodcastPlayer({ tab }) {
           />
         )}
 
-        {/* 2–3 shorts side by side, each looping on its own */}
         {shortSrcs.length > 0 && (
           <div className="absolute inset-0 flex justify-center gap-[calc(var(--u)*0.6)] p-[calc(var(--u)*0.6)]">
             {shortSrcs.map((src, i) => (
@@ -482,7 +469,6 @@ export function CreatorsToBrands() {
               ))}
             </div>
 
-            {/* Creators list: auto-scrolls one row every 2 seconds, no scrollbar */}
             <CreatorsAutoScroll reduced={prefersReduced} />
           </motion.article>
 

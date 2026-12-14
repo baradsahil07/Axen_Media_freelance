@@ -5,7 +5,6 @@ import { isEmbed, getEmbedUrl } from '@/lib/video';
 const EASE = [0.22, 1, 0.36, 1];
 
 export function VideoModal({ isOpen, onClose, videoSrc, poster, title }) {
-  // Close on Escape + lock page scroll while open
   useEffect(() => {
     if (!isOpen) return;
     const onKey = (e) => e.key === 'Escape' && onClose?.();
@@ -58,7 +57,6 @@ export function VideoModal({ isOpen, onClose, videoSrc, poster, title }) {
               </svg>
             </button>
 
-            {/* Rendered only while open, so playback stops when the modal closes */}
             {isEmbed(videoSrc) ? (
               <iframe
                 src={getEmbedUrl(videoSrc)}

@@ -7,7 +7,7 @@ import { useReducedMotion } from '@/hooks/useReducedMotion';
 import { AxenWordmark } from './AxenWordmark';
 import { HeroCollage } from './HeroCollage';
 
-gsap.registerPlugin(ScrollTrigger); // safe if '@/lib/gsap' already registers it
+gsap.registerPlugin(ScrollTrigger);
 
 const INTRO_DELAY = 0.1;
 const TITLE_LINES = ['Consistent, Fast & Reliable', "Everything a Freelancer Isn't."];
@@ -17,8 +17,8 @@ export function HomeHero() {
   const titleRef = useRef(null);
   const subRef = useRef(null);
   const buttonsRef = useRef(null);
-  const wordmarkRef = useRef(null); // intro animation target
-  const wordmarkFadeRef = useRef(null); // scroll fade-out target (separate on purpose)
+  const wordmarkRef = useRef(null); 
+  const wordmarkFadeRef = useRef(null);
   const collageRef = useRef(null);
   const prefersReduced = useReducedMotion();
 
@@ -34,7 +34,6 @@ export function HomeHero() {
       const tagline = q('[data-pop="tagline"]');
       const floaters = q('[data-pop="floater"]');
 
-      /* ---------- Start states ---------- */
       gsap.set(words, {
         yPercent: 120,
         rotate: 6,
@@ -53,7 +52,6 @@ export function HomeHero() {
       gsap.set(tagline, { y: 12, opacity: 0 });
       gsap.set(floaters, { scale: 0, opacity: 0, transformOrigin: '50% 50%' });
 
-      /* ---------- 1. Intro on load: text -> buttons -> wordmark ---------- */
       gsap
         .timeline({ delay: INTRO_DELAY, defaults: { ease: 'power4.out' } })
         .to(words, {
@@ -78,10 +76,8 @@ export function HomeHero() {
         )
         .to(wordmarkRef.current, { y: 0, opacity: 1, duration: 0.9, ease: 'power3.out' }, '-=0.4');
 
-      /* ---------- 2. Crossfade: wordmark fades OUT, then collage fades IN ---------- */
       const mm = gsap.matchMedia();
 
-      // Wordmark fade-out (desktop only, since it's only sticky on md+)
       mm.add('(min-width: 768px)', () => {
         gsap.fromTo(
           wordmarkFadeRef.current,
@@ -101,7 +97,6 @@ export function HomeHero() {
         );
       });
 
-      // Collage / video fade-in (starts after the wordmark is mostly gone)
       gsap.fromTo(
         collageRef.current,
         { opacity: 0 },
@@ -117,7 +112,6 @@ export function HomeHero() {
         }
       );
 
-      /* ---------- 3. Collage contents pop in once the collage is visible ---------- */
       const floatTweens = floaters.map((el, i) =>
         gsap.to(el, {
           y: i % 2 ? -8 : 8,
@@ -174,9 +168,7 @@ export function HomeHero() {
   );
 
   return (
-    // overflow-x-clip (NOT overflow-hidden) so position: sticky keeps working
     <section ref={containerRef} className="relative pt-16 sm:pt-40 overflow-x-clip">
-      {/* Normal scrolling: title, subtext, buttons */}
       <div className="relative z-10 w-full max-w-[1680px] mx-auto md:px-8 px-5 text-center">
         <h1
           ref={titleRef}
@@ -222,9 +214,7 @@ export function HomeHero() {
         </div>
       </div>
 
-      {/* STACK: wordmark sticks and fades out, collage fades in */}
       <div className="relative">
-        {/* Sticky wordmark (fades out as the collage arrives) */}
         <div className="md:sticky md:top-0 z-0 w-full max-w-[1680px] mx-auto md:px-8 px-5 text-center">
           <div ref={wordmarkRef}>
             <div ref={wordmarkFadeRef} className="will-change-[opacity,transform]">
@@ -233,7 +223,6 @@ export function HomeHero() {
           </div>
         </div>
 
-        {/* Collage (fades in on scroll, no shadow) */}
         <div
           ref={collageRef}
           className="relative z-10 bg-white pt-10 md:pt-16 pb-16 sm:pb-24 will-change-[opacity]"

@@ -24,9 +24,9 @@ export const podcastCard = {
       label: 'Short clips',
       type: 'vimeo-multi',
       srcs: [
-        'https://vimeo.com/1243740250',
-        'https://vimeo.com/1243740265',
-        'https://vimeo.com/1243739613',
+        'https://vimeo.com/1254511129',
+        'https://vimeo.com/1254511128',
+        'https://vimeo.com/1254511131',
       ],
     },
   ],
@@ -43,5 +43,5 @@ export const brandFilmCard = {
   poster: 'images/home/brand-film/brand-film-poster.webp',
   video: null,
   caption: '[Brand name] 30s spot',
-  chips: ['Solo', 'Educational', 'Narrative', 'Fiction'],
+  chips: ['TV spots', 'OTT ads', 'Brand films', 'Social cutdowns'],
 };
